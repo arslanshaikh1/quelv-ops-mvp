@@ -1,5 +1,5 @@
-const CACHE = 'quelv-ops-v1';
-const ASSETS = ['./', './index.html', './manifest.json'];
+const CACHE = 'quelv-ops-v1-1';
+const ASSETS = ['./', './index.html', './logo.png', './manifest.json'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)));
