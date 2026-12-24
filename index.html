@@ -17,6 +17,7 @@
     body{margin:0;background:var(--bg);color:var(--ink)}
     header{background:var(--card);border-bottom:1px solid var(--line);padding:12px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px;position:sticky;top:0;z-index:20;flex-wrap:wrap}
     .brand{font-weight:800;letter-spacing:.3px;display:flex;align-items:center;gap:8px;font-size:15px}
+    .brand-logo{width:28px;height:28px;border-radius:7px;object-fit:contain;background:#fff;border:1px solid var(--line)}
     .pill{font-size:11px;padding:5px 9px;border-radius:999px;background:var(--teal-soft);color:var(--teal);font-weight:700;white-space:nowrap}
     nav{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:12px 16px 0;max-width:780px;margin:0 auto}
     nav button{padding:11px;border:1px solid var(--line);background:var(--card);border-radius:11px;font-weight:650;font-size:13px;cursor:pointer;color:var(--ink);transition:.15s}
@@ -57,6 +58,7 @@
 <body>
   <header>
     <div class="brand">
+      <img src="logo.png" alt="Quelv Ops" class="brand-logo" onerror="this.style.display='none'" />
       <span>QUELV <span class="muted" style="font-weight:500">/ Ops</span></span>
     </div>
     <span id="netStatus" class="pill">Local-First</span>
@@ -146,6 +148,16 @@
       </div>
 
       <hr style="border:0;border-top:1px solid var(--line);margin:14px 0" />
+      <div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap;justify-content:space-between">
+        <select id="dispatchFilter" style="width:auto">
+          <option value="ALL">All Statuses</option>
+          <option value="Pending">Pending</option>
+          <option value="Packed">Packed</option>
+          <option value="Dispatched">Dispatched</option>
+          <option value="Delivered">Delivered</option>
+        </select>
+        <button class="btn btn-soft btn-sm" id="clearDeliveredBtn">Clear Delivered</button>
+      </div>
       <div id="dispatchList"></div>
     </section>
 
@@ -262,6 +274,16 @@
       saveState();
     };
 
+    window.deleteDispatch = (id) => {
+      state.dispatches = state.dispatches.filter(x => x.id !== id);
+      saveState();
+    };
+
+    document.getElementById('clearDeliveredBtn').onclick = () => {
+      state.dispatches = state.dispatches.filter(x => x.status !== 'Delivered');
+      saveState();
+    };
+
     // HANDOVER
     document.getElementById('saveHandoverBtn').onclick = () => {
       const person = document.getElementById('hPerson').value.trim() || 'Staff';
@@ -320,7 +342,9 @@
       }).join('') : '<div class="muted">No stock items added yet.</div>';
 
       // Dispatch
-      document.getElementById('dispatchList').innerHTML = state.dispatches.length ? state.dispatches.map(d => {
+      const df = document.getElementById('dispatchFilter').value;
+      const filteredDispatch = state.dispatches.filter(d => df === 'ALL' || d.status === df);
+      document.getElementById('dispatchList').innerHTML = filteredDispatch.length ? filteredDispatch.map(d => {
         const cls = 'tag-' + d.status.toLowerCase();
         return `
         <div class="item-row">
@@ -330,11 +354,12 @@
             <div class="muted" style="margin-top:3px">${d.customer}${d.note ? ' · ' + d.note : ''}</div>
             <div class="muted" style="font-size:11.5px">${d.updatedAt}</div>
           </div>
-          <div>
+          <div style="display:flex;gap:4px">
             <button class="btn btn-soft btn-sm" onclick="cycleDispatchStatus('${d.id}')">Next Status →</button>
+            <button class="btn btn-soft btn-sm" onclick="deleteDispatch('${d.id}')">✕</button>
           </div>
         </div>`;
-      }).join('') : '<div class="muted">No dispatches logged yet.</div>';
+      }).join('') : '<div class="muted">No matching dispatches found.</div>';
 
       // Summary & Handover
       const openDisp = state.dispatches.filter(x => x.status !== 'Delivered').length;
@@ -358,6 +383,7 @@
     }
 
     document.getElementById('stockSearch').oninput = renderAll;
+    document.getElementById('dispatchFilter').onchange = renderAll;
     document.querySelectorAll('nav button').forEach(btn => {
       btn.onclick = () => {
         document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
