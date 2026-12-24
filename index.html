@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="theme-color" content="#0d9488" />
+  <link rel="manifest" href="manifest.json" />
+  <title>Quelv Ops</title>
+  <style>
+    :root {
+      --bg:#f4f7fb; --card:#ffffff; --ink:#0f172a; --muted:#64748b;
+      --teal:#0d9488; --teal-soft:#f0fdfa; --blue:#1d4ed8; --blue-soft:#eff6ff;
+      --amber:#b45309; --amber-soft:#fffbeb; --red:#b91c1c; --red-soft:#fef2f2;
+      --green:#15803d; --green-soft:#f0fdf4; --line:#e2e8f0;
+    }
+    *{box-sizing:border-box;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+    body{margin:0;background:var(--bg);color:var(--ink)}
+    header{background:var(--card);border-bottom:1px solid var(--line);padding:12px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px;position:sticky;top:0;z-index:20;flex-wrap:wrap}
+    .brand{font-weight:800;letter-spacing:.3px;display:flex;align-items:center;gap:8px;font-size:15px}
+    .pill{font-size:11px;padding:5px 9px;border-radius:999px;background:var(--teal-soft);color:var(--teal);font-weight:700;white-space:nowrap}
+    nav{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:12px 16px 0;max-width:780px;margin:0 auto}
+    nav button{padding:11px;border:1px solid var(--line);background:var(--card);border-radius:11px;font-weight:650;font-size:13px;cursor:pointer;color:var(--ink);transition:.15s}
+    nav button.active{background:var(--teal);color:#fff;border-color:var(--teal);box-shadow:0 4px 12px rgba(13,148,136,.18)}
+    main{max-width:780px;margin:0 auto;padding:12px 16px 48px}
+    .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px;box-shadow:0 1px 3px rgba(15,23,42,.03)}
+    .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+    .grid-3{display:grid;grid-template-columns:1.6fr .8fr .8fr;gap:8px;margin-bottom:8px}
+    .grid-4{display:grid;grid-template-columns:1.4fr .8fr .8fr .8fr;gap:8px;margin-bottom:8px}
+    .field-lbl{font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.3px;margin-bottom:3px;display:block}
+    input,select,textarea{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:8px;font-size:13.5px;min-width:0;background:#fff;color:var(--ink)}
+    input:focus,select:focus,textarea:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 2px rgba(13,148,136,.12)}
+    .btn{padding:9px 13px;border:0;border-radius:10px;font-weight:650;font-size:13px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:5px}
+    .btn-primary{background:var(--teal);color:#fff}
+    .btn-soft{background:#f1f5f9;color:var(--ink)}
+    .btn-sm{padding:5px 9px;font-size:11.5px;border-radius:8px}
+    .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+    .item-row{border-top:1px solid var(--line);padding:12px 0;display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+    .item-row:first-child{border-top:0;padding-top:4px}
+    .tag{font-size:11px;padding:2px 8px;border-radius:999px;font-weight:700;background:#f1f5f9;color:var(--ink);display:inline-block}
+    .tag-low{background:var(--red-soft);color:var(--red)}
+    .tag-ok{background:var(--green-soft);color:var(--green)}
+    .tag-pending{background:var(--amber-soft);color:var(--amber)}
+    .tag-packed{background:var(--blue-soft);color:var(--blue)}
+    .tag-dispatched{background:var(--teal-soft);color:var(--teal)}
+    .tag-delivered{background:var(--green-soft);color:var(--green)}
+    .muted{color:var(--muted);font-size:12.5px}
+    .hide{display:none!important}
+    .summary-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}
+    .stat{background:#f8fafc;border:1px solid var(--line);border-radius:12px;padding:10px}
+    .stat .val{font-size:17px;font-weight:800;margin-top:2px}
+    @media (max-width:560px){
+      .grid-4,.grid-3,.grid-2{grid-template-columns:1fr 1fr}
+      .summary-grid{grid-template-columns:repeat(2,1fr)}
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <span>QUELV <span class="muted" style="font-weight:500">/ Ops</span></span>
+    </div>
+    <span id="netStatus" class="pill">Local-First</span>
+  </header>
+
+  <nav>
+    <button data-tab="stock" class="active">Stock</button>
+    <button data-tab="dispatch">Dispatch</button>
+    <button data-tab="handover">Handover</button>
+  </nav>
+
+  <main>
+    <!-- STOCK TAB -->
+    <section id="tab-stock" class="card">
+      <div class="grid-4">
+        <div>
+          <label class="field-lbl" for="sName">Item Name</label>
+          <input id="sName" placeholder="e.g. Basmati Rice, Gold Ring" />
+        </div>
+        <div>
+          <label class="field-lbl" for="sQty">Stock Qty</label>
+          <input id="sQty" type="number" min="0" step="0.01" value="0" />
+        </div>
+        <div>
+          <label class="field-lbl" for="sUnit">Unit</label>
+          <select id="sUnit">
+            <option value="pcs">pcs</option>
+            <option value="kg">kg</option>
+            <option value="g">g</option>
+            <option value="L">L</option>
+            <option value="pack">pack</option>
+            <option value="box">box</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-lbl" for="sMin">Low-Stock Alert At</label>
+          <input id="sMin" type="number" min="0" step="0.01" value="5" />
+        </div>
+      </div>
+      <div class="actions" style="justify-content:space-between;align-items:center">
+        <select id="sMode" style="width:auto">
+          <option value="Retail">Retail / General</option>
+          <option value="Grocery">Grocery (Kirana)</option>
+          <option value="Jewellery">Jewellery</option>
+          <option value="Apparel">Apparel / Garments</option>
+        </select>
+        <button class="btn btn-primary" id="addStockBtn">+ Add / Update Stock</button>
+      </div>
+
+      <hr style="border:0;border-top:1px solid var(--line);margin:14px 0" />
+      <div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap">
+        <input id="stockSearch" placeholder="Search stock item..." style="flex:1;min-width:160px" />
+        <span id="lowStockBanner" class="tag tag-low" style="align-self:center;padding:6px 10px">Low Stock: 0</span>
+      </div>
+      <div id="stockList"></div>
+    </section>
+
+    <!-- DISPATCH TAB -->
+    <section id="tab-dispatch" class="card hide">
+      <div class="grid-3">
+        <div>
+          <label class="field-lbl" for="dRef">Bill Ref ID (From Quelv Bill)</label>
+          <input id="dRef" placeholder="e.g. QLV-BILL-20261224-1234" />
+        </div>
+        <div>
+          <label class="field-lbl" for="dCustomer">Customer / Destination</label>
+          <input id="dCustomer" placeholder="Name or area" />
+        </div>
+        <div>
+          <label class="field-lbl" for="dStatus">Status</label>
+          <select id="dStatus">
+            <option value="Pending">Pending</option>
+            <option value="Packed">Packed</option>
+            <option value="Dispatched">Dispatched</option>
+            <option value="Delivered">Delivered</option>
+          </select>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div>
+          <label class="field-lbl" for="dNote">Rider / Courier / Challan Note</label>
+          <input id="dNote" placeholder="Optional e.g. Bike rider, Track ID" />
+        </div>
+        <div style="display:flex;align-items:flex-end">
+          <button class="btn btn-primary" id="addDispatchBtn" style="width:100%">+ Save Dispatch Entry</button>
+        </div>
+      </div>
+
+      <hr style="border:0;border-top:1px solid var(--line);margin:14px 0" />
+      <div id="dispatchList"></div>
+    </section>
+
+    <!-- HANDOVER TAB -->
+    <section id="tab-handover" class="card hide">
+      <div id="opsSummary"></div>
+      <div class="grid-2">
+        <div>
+          <label class="field-lbl" for="hPerson">Shift Manager / Staff Name</label>
+          <input id="hPerson" placeholder="Who is handing over?" />
+        </div>
+        <div>
+          <label class="field-lbl" for="hShift">Shift</label>
+          <select id="hShift">
+            <option value="Morning">Morning Shift</option>
+            <option value="Evening">Evening Shift</option>
+            <option value="Closing">Day Close</option>
+          </select>
+        </div>
+      </div>
+      <div>
+        <label class="field-lbl" for="hNote">Handover Notes (Shortages, pending riders, cash check)</label>
+        <textarea id="hNote" rows="3" placeholder="Write quick shift notes..."></textarea>
+      </div>
+      <div class="actions">
+        <button class="btn btn-primary" id="saveHandoverBtn">Save Handover Log</button>
+        <button class="btn btn-soft" id="exportOpsCsv">Export Ops CSV</button>
+      </div>
+
+      <hr style="border:0;border-top:1px solid var(--line);margin:14px 0" />
+      <div id="handoverList"></div>
+    </section>
+  </main>
+
+  <script>
+    const DB_KEY = 'quelv_ops_data_v1';
+    let state = JSON.parse(localStorage.getItem(DB_KEY) || 'null') || {
+      stock: [],
+      dispatches: [],
+      handovers: []
+    };
+
+    function saveState() {
+      localStorage.setItem(DB_KEY, JSON.stringify(state));
+      renderAll();
+    }
+
+    // STOCK
+    document.getElementById('addStockBtn').onclick = () => {
+      const name = document.getElementById('sName').value.trim();
+      const qty = parseFloat(document.getElementById('sQty').value) || 0;
+      const unit = document.getElementById('sUnit').value;
+      const min = parseFloat(document.getElementById('sMin').value) || 0;
+      const mode = document.getElementById('sMode').value;
+      if (!name) return alert('Please enter item name.');
+
+      const existing = state.stock.find(x => x.name.toLowerCase() === name.toLowerCase());
+      if (existing) {
+        existing.qty = qty;
+        existing.unit = unit;
+        existing.min = min;
+        existing.mode = mode;
+        existing.updatedAt = new Date().toLocaleString();
+      } else {
+        state.stock.unshift({
+          id: 'STK-' + Date.now(),
+          name, qty, unit, min, mode,
+          updatedAt: new Date().toLocaleString()
+        });
+      }
+      document.getElementById('sName').value = '';
+      document.getElementById('sQty').value = '0';
+      saveState();
+    };
+
+    window.adjustStock = (id, delta) => {
+      const item = state.stock.find(x => x.id === id);
+      if (!item) return;
+      item.qty = Math.max(0, Number((item.qty + delta).toFixed(2)));
+      item.updatedAt = new Date().toLocaleString();
+      saveState();
+    };
+
+    window.deleteStock = (id) => {
+      state.stock = state.stock.filter(x => x.id !== id);
+      saveState();
+    };
+
+    // DISPATCH
+    document.getElementById('addDispatchBtn').onclick = () => {
+      const ref = document.getElementById('dRef').value.trim() || ('OPS-' + String(Math.floor(1000 + Math.random() * 9000)));
+      const customer = document.getElementById('dCustomer').value.trim() || 'Walk-in / Local';
+      const status = document.getElementById('dStatus').value;
+      const note = document.getElementById('dNote').value.trim();
+
+      state.dispatches.unshift({
+        id: 'DSP-' + Date.now(),
+        ref, customer, status, note,
+        updatedAt: new Date().toLocaleString()
+      });
+      document.getElementById('dRef').value = '';
+      document.getElementById('dCustomer').value = '';
+      document.getElementById('dNote').value = '';
+      saveState();
+    };
+
+    window.cycleDispatchStatus = (id) => {
+      const order = ['Pending', 'Packed', 'Dispatched', 'Delivered'];
+      const d = state.dispatches.find(x => x.id === id);
+      if (!d) return;
+      const nextIdx = (order.indexOf(d.status) + 1) % order.length;
+      d.status = order[nextIdx];
+      d.updatedAt = new Date().toLocaleString();
+      saveState();
+    };
+
+    // HANDOVER
+    document.getElementById('saveHandoverBtn').onclick = () => {
+      const person = document.getElementById('hPerson').value.trim() || 'Staff';
+      const shift = document.getElementById('hShift').value;
+      const note = document.getElementById('hNote').value.trim();
+      const lowCount = state.stock.filter(x => x.qty <= x.min).length;
+      const openDispatches = state.dispatches.filter(x => x.status !== 'Delivered').length;
+
+      state.handovers.unshift({
+        id: 'HND-' + Date.now(),
+        person, shift, note,
+        lowCount, openDispatches,
+        ts: new Date().toLocaleString()
+      });
+      document.getElementById('hNote').value = '';
+      saveState();
+    };
+
+    document.getElementById('exportOpsCsv').onclick = () => {
+      const lines = ['type,ref_or_id,name_or_customer,qty_or_status,unit_or_note,updatedAt'];
+      state.stock.forEach(s => lines.push(`STOCK,"${s.id}","${s.name}",${s.qty},"${s.unit} (min ${s.min})","${s.updatedAt}"`));
+      state.dispatches.forEach(d => lines.push(`DISPATCH,"${d.ref}","${d.customer}","${d.status}","${d.note}","${d.updatedAt}"`));
+      state.handovers.forEach(h => lines.push(`HANDOVER,"${h.shift}","${h.person}","Low:${h.lowCount} Open:${h.openDispatches}","${h.note}","${h.ts}"`));
+      const blob = new Blob([lines.join('\n')], { type: 'text/csv' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'quelv-ops-backup.csv';
+      a.click();
+    };
+
+    function renderAll() {
+      // Stock
+      const q = (document.getElementById('stockSearch').value || '').toLowerCase();
+      const lowItems = state.stock.filter(x => x.qty <= x.min);
+      document.getElementById('lowStockBanner').textContent = `Low Stock: ${lowItems.length}`;
+      const filteredStock = state.stock.filter(x => x.name.toLowerCase().includes(q) || x.mode.toLowerCase().includes(q));
+      document.getElementById('stockList').innerHTML = filteredStock.length ? filteredStock.map(s => {
+        const isLow = s.qty <= s.min;
+        return `
+        <div class="item-row">
+          <div>
+            <strong>${s.name}</strong>
+            <span class="tag">${s.mode}</span>
+            <span class="tag ${isLow ? 'tag-low' : 'tag-ok'}">${isLow ? 'Low Stock' : 'In Stock'}</span>
+            <div class="muted" style="margin-top:3px">Alert at ≤ ${s.min} ${s.unit} · Updated ${s.updatedAt}</div>
+          </div>
+          <div style="text-align:right">
+            <div style="font-size:16px;font-weight:800">${s.qty} ${s.unit}</div>
+            <div style="display:flex;gap:4px;margin-top:6px;justify-content:flex-end">
+              <button class="btn btn-soft btn-sm" onclick="adjustStock('${s.id}', -1)">-1</button>
+              <button class="btn btn-soft btn-sm" onclick="adjustStock('${s.id}', 1)">+1</button>
+              <button class="btn btn-soft btn-sm" onclick="deleteStock('${s.id}')">✕</button>
+            </div>
+          </div>
+        </div>`;
+      }).join('') : '<div class="muted">No stock items added yet.</div>';
+
+      // Dispatch
+      document.getElementById('dispatchList').innerHTML = state.dispatches.length ? state.dispatches.map(d => {
+        const cls = 'tag-' + d.status.toLowerCase();
+        return `
+        <div class="item-row">
+          <div>
+            <strong>${d.ref}</strong>
+            <span class="tag ${cls}">${d.status}</span>
+            <div class="muted" style="margin-top:3px">${d.customer}${d.note ? ' · ' + d.note : ''}</div>
+            <div class="muted" style="font-size:11.5px">${d.updatedAt}</div>
+          </div>
+          <div>
+            <button class="btn btn-soft btn-sm" onclick="cycleDispatchStatus('${d.id}')">Next Status →</button>
+          </div>
+        </div>`;
+      }).join('') : '<div class="muted">No dispatches logged yet.</div>';
+
+      // Summary & Handover
+      const openDisp = state.dispatches.filter(x => x.status !== 'Delivered').length;
+      document.getElementById('opsSummary').innerHTML = `
+        <div class="summary-grid">
+          <div class="stat"><div class="muted">Total SKUs</div><div class="val">${state.stock.length}</div></div>
+          <div class="stat"><div class="muted">Low Stock</div><div class="val" style="color:var(--red)">${lowItems.length}</div></div>
+          <div class="stat"><div class="muted">Open Dispatch</div><div class="val" style="color:var(--blue)">${openDisp}</div></div>
+          <div class="stat"><div class="muted">Handovers</div><div class="val">${state.handovers.length}</div></div>
+        </div>`;
+
+      document.getElementById('handoverList').innerHTML = state.handovers.length ? state.handovers.map(h => `
+        <div class="item-row">
+          <div>
+            <strong>${h.shift}</strong> · ${h.person}
+            <div class="muted" style="margin-top:2px">Low Stock: ${h.lowCount} · Open Dispatches: ${h.openDispatches}</div>
+            <div class="muted" style="color:#334155;margin-top:3px">${h.note || '—'}</div>
+          </div>
+          <div class="muted" style="font-size:11.5px">${h.ts}</div>
+        </div>`).join('') : '<div class="muted">No shift handover logs yet.</div>';
+    }
+
+    document.getElementById('stockSearch').oninput = renderAll;
+    document.querySelectorAll('nav button').forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        ['stock','dispatch','handover'].forEach(t => document.getElementById('tab-'+t).classList.toggle('hide', t !== btn.dataset.tab));
+      };
+    });
+
+    const syncNet = () => {
+      document.getElementById('netStatus').textContent = navigator.onLine ? 'Online · Local-First' : 'Offline · Saved Local';
+    };
+    window.addEventListener('online', syncNet); window.addEventListener('offline', syncNet);
+    syncNet(); renderAll();
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
+    }
+  </script>
+</body>
+</html>
