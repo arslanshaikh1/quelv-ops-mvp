@@ -127,16 +127,17 @@
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
           <div>
             <strong style="font-size:13.5px">Bill QR / Slip Scanner</strong>
-            <div class="muted">Bill QR scan karke seedha status advance karo ya naya dispatch entry bharo.</div>
+            <div class="muted">Bill QR scan karke status advance karo ya neeche Ref/Slip daal kar match/advance karo.</div>
           </div>
-          <div style="display:flex;gap:6px">
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
             <button class="btn btn-primary btn-sm" id="startScanBtn">Scan Bill QR</button>
+            <button class="btn btn-soft btn-sm" id="quickAdvanceBtn">Match & Advance</button>
             <button class="btn btn-soft btn-sm hide" id="stopScanBtn">Stop</button>
           </div>
         </div>
         <div id="scannerWrap" class="hide" style="margin-top:10px">
           <video id="qrVideo" playsinline muted></video>
-          <div id="scanHint" class="muted" style="margin-top:6px">Camera ko bill QR ya slip barcode ke saamne rakho...</div>
+          <div id="scanHint" class="muted" style="margin-top:6px">Camera ko bill QR ya slip code ke saamne rakho...</div>
         </div>
       </div>
 
@@ -233,6 +234,27 @@
       return 'SLP-' + String(Math.floor(1000 + Math.random() * 9000));
     }
 
+    function advanceCode(val) {
+      const clean = (val || '').trim();
+      if (!clean) return alert('Pehle Bill Ref ID ya Slip Code daalo.');
+      const match = state.dispatches.find(
+        x => x.ref.toLowerCase() === clean.toLowerCase() || (x.slipCode || '').toLowerCase() === clean.toLowerCase()
+      );
+      if (match) {
+        const order = ['Pending', 'Packed', 'Dispatched', 'Delivered'];
+        match.status = order[(order.indexOf(match.status) + 1) % order.length];
+        match.updatedAt = new Date().toLocaleString();
+        saveState();
+        alert(`Matched ${match.slipCode} → Status updated to ${match.status}`);
+      } else {
+        document.getElementById('dRef').value = clean;
+        if (!document.getElementById('dSlip').value.trim()) {
+          document.getElementById('dSlip').value = makeSlipCode();
+        }
+        alert('Naya Bill Ref mila. Slip Code ready hai — Save Dispatch dabao.');
+      }
+    }
+
     // STOCK
     document.getElementById('addStockBtn').onclick = () => {
       const name = document.getElementById('sName').value.trim();
@@ -270,6 +292,10 @@
     // DISPATCH + SLIP CODE
     document.getElementById('addDispatchBtn').onclick = () => {
       const ref = document.getElementById('dRef').value.trim() || ('OPS-' + String(Math.floor(1000 + Math.random() * 9000)));
+      const dup = state.dispatches.find(x => x.ref.toLowerCase() === ref.toLowerCase() && x.status !== 'Delivered');
+      if (dup) {
+        return alert(`Yeh Bill Ref (${ref}) pehle se ${dup.status} mein hai. Match & Advance use karo.`);
+      }
       const slipCode = (document.getElementById('dSlip').value.trim() || makeSlipCode()).toUpperCase();
       const customer = document.getElementById('dCustomer').value.trim() || 'Walk-in / Local';
       const status = document.getElementById('dStatus').value;
@@ -284,6 +310,11 @@
       document.getElementById('dCustomer').value = '';
       document.getElementById('dNote').value = '';
       saveState();
+    };
+
+    document.getElementById('quickAdvanceBtn').onclick = () => {
+      const inputVal = document.getElementById('dRef').value.trim() || document.getElementById('dSlip').value.trim();
+      advanceCode(inputVal);
     };
 
     window.cycleDispatchStatus = (id) => {
@@ -303,17 +334,21 @@
     window.printSlip = (id) => {
       const d = state.dispatches.find(x => x.id === id);
       if (!d) return;
-      const w = window.open('', '_blank', 'width=360,height=480');
+      const qrPayload = encodeURIComponent(`${d.ref}|${d.slipCode}`);
+      const w = window.open('', '_blank', 'width=360,height=540');
       w.document.write(`
-        <html><body style="font-family:monospace;padding:18px">
+        <html><body style="font-family:monospace;padding:18px;text-align:center">
           <h3 style="margin:0">QUELV OPS SLIP</h3>
           <hr/>
-          <div><b>Slip Code:</b> ${d.slipCode}</div>
-          <div><b>Bill Ref:</b> ${d.ref}</div>
-          <div><b>Status:</b> ${d.status}</div>
-          <div><b>Customer:</b> ${d.customer}</div>
-          <div><b>Note:</b> ${d.note || '-'}</div>
-          <div><b>Updated:</b> ${d.updatedAt}</div>
+          <img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${qrPayload}" alt="Slip QR" onerror="this.style.display='none'" />
+          <div style="text-align:left;margin-top:12px">
+            <div><b>Slip Code:</b> ${d.slipCode}</div>
+            <div><b>Bill Ref:</b> ${d.ref}</div>
+            <div><b>Status:</b> ${d.status}</div>
+            <div><b>Customer:</b> ${d.customer}</div>
+            <div><b>Note:</b> ${d.note || '-'}</div>
+            <div><b>Updated:</b> ${d.updatedAt}</div>
+          </div>
           <hr/>
           <div style="font-size:12px">Scan/Verify code at Packing, Dispatch & Delivery.</div>
         </body></html>`);
@@ -339,7 +374,7 @@
     document.getElementById('stopScanBtn').onclick = stopScanner;
     document.getElementById('startScanBtn').onclick = async () => {
       if (!('BarcodeDetector' in window) || !navigator.mediaDevices?.getUserMedia) {
-        alert('Is browser mein camera QR scanner supported nahi hai. Bill Ref ID box mein code type/paste karke Slip Code generate kar lo.');
+        alert('Is browser mein camera QR scanner supported nahi hai. Bill Ref ID box mein code daal kar Match & Advance use karo.');
         return;
       }
       try {
@@ -356,24 +391,11 @@
           try {
             const codes = await detector.detect(video);
             if (!codes.length) return;
-            const val = (codes[0].rawValue || '').trim();
-            if (!val) return;
+            const raw = (codes[0].rawValue || '').trim();
+            if (!raw) return;
             stopScanner();
-
-            const match = state.dispatches.find(
-              x => x.ref.toLowerCase() === val.toLowerCase() || (x.slipCode || '').toLowerCase() === val.toLowerCase()
-            );
-            if (match) {
-              const order = ['Pending', 'Packed', 'Dispatched', 'Delivered'];
-              match.status = order[(order.indexOf(match.status) + 1) % order.length];
-              match.updatedAt = new Date().toLocaleString();
-              saveState();
-              alert(`Scanned ${val} → Status updated to ${match.status}`);
-            } else {
-              document.getElementById('dRef').value = val;
-              document.getElementById('dSlip').value = makeSlipCode();
-              alert(`New Bill QR scanned (${val}). Slip Code ready — Save Dispatch dabao.`);
-            }
+            const val = raw.split('|')[0].trim();
+            advanceCode(val);
           } catch (_) {}
         }, 500);
       } catch (err) {
