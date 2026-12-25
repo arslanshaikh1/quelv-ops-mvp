@@ -3,41 +3,46 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <meta name="theme-color" content="#0d9488" />
+  <meta name="theme-color" content="#0f766e" />
   <link rel="manifest" href="manifest.json" />
   <title>Quelv Ops</title>
   <style>
     :root {
-      --bg:#f4f7fb; --card:#ffffff; --ink:#0f172a; --muted:#64748b;
-      --teal:#0d9488; --teal-soft:#f0fdfa; --blue:#1d4ed8; --blue-soft:#eff6ff;
-      --amber:#b45309; --amber-soft:#fffbeb; --red:#b91c1c; --red-soft:#fef2f2;
-      --green:#15803d; --green-soft:#f0fdf4; --line:#e2e8f0;
+      --bg:#0b1220; --bg-grad:radial-gradient(circle at 15% 0%, #132a3a 0%, #0b1220 55%, #070b14 100%);
+      --card:#111a2e; --card-2:#0e1626; --ink:#f1f5f9; --muted:#94a3b8;
+      --teal:#14b8a6; --teal-soft:rgba(20,184,166,.16);
+      --blue:#38bdf8; --blue-soft:rgba(56,189,248,.16);
+      --amber:#fbbf24; --amber-soft:rgba(251,191,36,.16);
+      --red:#fb7185; --red-soft:rgba(251,113,133,.16);
+      --green:#34d399; --green-soft:rgba(52,211,153,.16);
+      --line:rgba(148,163,184,.18);
     }
     *{box-sizing:border-box;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
-    body{margin:0;background:var(--bg);color:var(--ink)}
-    header{background:var(--card);border-bottom:1px solid var(--line);padding:12px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px;position:sticky;top:0;z-index:20;flex-wrap:wrap}
-    .brand{font-weight:800;letter-spacing:.3px;display:flex;align-items:center;gap:8px;font-size:15px}
-    .brand-logo{width:28px;height:28px;border-radius:7px;object-fit:contain;background:#fff;border:1px solid var(--line)}
-    .pill{font-size:11px;padding:5px 9px;border-radius:999px;background:var(--teal-soft);color:var(--teal);font-weight:700;white-space:nowrap}
+    body{margin:0;background:var(--bg-grad);color:var(--ink);min-height:100vh}
+    header{background:rgba(17,26,46,.88);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding:12px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px;position:sticky;top:0;z-index:20;flex-wrap:wrap}
+    .brand{font-weight:800;letter-spacing:.3px;display:flex;align-items:center;gap:10px;font-size:15px}
+    .brand-logo{width:30px;height:30px;border-radius:9px;object-fit:contain;background:#fff;padding:2px;border:1px solid rgba(255,255,255,.2)}
+    .pill{font-size:11px;padding:5px 10px;border-radius:999px;background:var(--teal-soft);color:var(--teal);border:1px solid rgba(20,184,166,.35);font-weight:700;white-space:nowrap}
     nav{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:12px 16px 0;max-width:780px;margin:0 auto}
-    nav button{padding:11px;border:1px solid var(--line);background:var(--card);border-radius:11px;font-weight:650;font-size:13px;cursor:pointer;color:var(--ink);transition:.15s}
-    nav button.active{background:var(--teal);color:#fff;border-color:var(--teal);box-shadow:0 4px 12px rgba(13,148,136,.18)}
-    main{max-width:780px;margin:0 auto;padding:12px 16px 48px}
-    .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px;box-shadow:0 1px 3px rgba(15,23,42,.03)}
+    nav button{padding:11px;border:1px solid var(--line);background:var(--card);border-radius:12px;font-weight:650;font-size:13px;cursor:pointer;color:var(--muted);transition:.15s}
+    nav button.active{background:linear-gradient(135deg,#0f766e,#14b8a6);color:#041312;border-color:transparent;font-weight:800;box-shadow:0 6px 18px rgba(20,184,166,.28)}
+    main{max-width:780px;margin:0 auto;padding:12px 16px 52px}
+    .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:12px;box-shadow:0 12px 30px rgba(0,0,0,.25)}
     .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
-    .grid-3{display:grid;grid-template-columns:1.6fr .8fr .8fr;gap:8px;margin-bottom:8px}
+    .grid-3{display:grid;grid-template-columns:1.5fr .9fr .8fr;gap:8px;margin-bottom:8px}
     .grid-4{display:grid;grid-template-columns:1.4fr .8fr .8fr .8fr;gap:8px;margin-bottom:8px}
-    .field-lbl{font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.3px;margin-bottom:3px;display:block}
-    input,select,textarea{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:8px;font-size:13.5px;min-width:0;background:#fff;color:var(--ink)}
-    input:focus,select:focus,textarea:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 2px rgba(13,148,136,.12)}
-    .btn{padding:9px 13px;border:0;border-radius:10px;font-weight:650;font-size:13px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:5px}
-    .btn-primary{background:var(--teal);color:#fff}
-    .btn-soft{background:#f1f5f9;color:var(--ink)}
+    .field-lbl{font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.35px;margin-bottom:4px;display:block}
+    input,select,textarea{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:9px;font-size:13.5px;min-width:0;background:var(--card-2);color:var(--ink)}
+    input:focus,select:focus,textarea:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 2px rgba(20,184,166,.22)}
+    .btn{padding:9px 13px;border:0;border-radius:10px;font-weight:700;font-size:13px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:5px}
+    .btn-primary{background:linear-gradient(135deg,#0f766e,#14b8a6);color:#041312}
+    .btn-soft{background:rgba(148,163,184,.14);color:var(--ink);border:1px solid var(--line)}
     .btn-sm{padding:5px 9px;font-size:11.5px;border-radius:8px}
     .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
-    .item-row{border-top:1px solid var(--line);padding:12px 0;display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+    .item-row{border-top:1px solid var(--line);padding:12px 0;display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap}
     .item-row:first-child{border-top:0;padding-top:4px}
-    .tag{font-size:11px;padding:2px 8px;border-radius:999px;font-weight:700;background:#f1f5f9;color:var(--ink);display:inline-block}
+    .tag{font-size:11px;padding:2px 8px;border-radius:999px;font-weight:700;background:rgba(148,163,184,.14);color:var(--ink);display:inline-block}
+    .tag-slip{background:rgba(255,255,255,.08);color:#e2e8f0;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
     .tag-low{background:var(--red-soft);color:var(--red)}
     .tag-ok{background:var(--green-soft);color:var(--green)}
     .tag-pending{background:var(--amber-soft);color:var(--amber)}
@@ -47,8 +52,10 @@
     .muted{color:var(--muted);font-size:12.5px}
     .hide{display:none!important}
     .summary-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}
-    .stat{background:#f8fafc;border:1px solid var(--line);border-radius:12px;padding:10px}
+    .stat{background:var(--card-2);border:1px solid var(--line);border-radius:12px;padding:10px}
     .stat .val{font-size:17px;font-weight:800;margin-top:2px}
+    .scanner-box{background:var(--card-2);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px}
+    video{width:100%;max-height:240px;border-radius:10px;background:#050811;object-fit:cover}
     @media (max-width:560px){
       .grid-4,.grid-3,.grid-2{grid-template-columns:1fr 1fr}
       .summary-grid{grid-template-columns:repeat(2,1fr)}
@@ -59,7 +66,7 @@
   <header>
     <div class="brand">
       <img src="logo.png" alt="Quelv Ops" class="brand-logo" onerror="this.style.display='none'" />
-      <span>QUELV <span class="muted" style="font-weight:500">/ Ops</span></span>
+      <span>QUELV <span class="muted" style="font-weight:600">/ Ops</span></span>
     </div>
     <span id="netStatus" class="pill">Local-First</span>
   </header>
@@ -71,12 +78,11 @@
   </nav>
 
   <main>
-    <!-- STOCK TAB -->
     <section id="tab-stock" class="card">
       <div class="grid-4">
         <div>
           <label class="field-lbl" for="sName">Item Name</label>
-          <input id="sName" placeholder="e.g. Basmati Rice, Gold Ring" />
+          <input id="sName" placeholder="e.g. Cotton Kurti, Gold Ring" />
         </div>
         <div>
           <label class="field-lbl" for="sQty">Stock Qty</label>
@@ -100,10 +106,10 @@
       </div>
       <div class="actions" style="justify-content:space-between;align-items:center">
         <select id="sMode" style="width:auto">
+          <option value="Apparel">Apparel / Garments</option>
           <option value="Retail">Retail / General</option>
           <option value="Grocery">Grocery (Kirana)</option>
           <option value="Jewellery">Jewellery</option>
-          <option value="Apparel">Apparel / Garments</option>
         </select>
         <button class="btn btn-primary" id="addStockBtn">+ Add / Update Stock</button>
       </div>
@@ -116,16 +122,32 @@
       <div id="stockList"></div>
     </section>
 
-    <!-- DISPATCH TAB -->
     <section id="tab-dispatch" class="card hide">
+      <div class="scanner-box">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+          <div>
+            <strong style="font-size:13.5px">Bill QR / Slip Scanner</strong>
+            <div class="muted">Bill QR scan karke seedha status advance karo ya naya dispatch entry bharo.</div>
+          </div>
+          <div style="display:flex;gap:6px">
+            <button class="btn btn-primary btn-sm" id="startScanBtn">Scan Bill QR</button>
+            <button class="btn btn-soft btn-sm hide" id="stopScanBtn">Stop</button>
+          </div>
+        </div>
+        <div id="scannerWrap" class="hide" style="margin-top:10px">
+          <video id="qrVideo" playsinline muted></video>
+          <div id="scanHint" class="muted" style="margin-top:6px">Camera ko bill QR ya slip barcode ke saamne rakho...</div>
+        </div>
+      </div>
+
       <div class="grid-3">
         <div>
-          <label class="field-lbl" for="dRef">Bill Ref ID (From Quelv Bill)</label>
-          <input id="dRef" placeholder="e.g. QLV-BILL-20261224-1234" />
+          <label class="field-lbl" for="dRef">Bill Ref ID / QR Value</label>
+          <input id="dRef" placeholder="e.g. QLV-BILL-20261225-1042" />
         </div>
         <div>
-          <label class="field-lbl" for="dCustomer">Customer / Destination</label>
-          <input id="dCustomer" placeholder="Name or area" />
+          <label class="field-lbl" for="dSlip">Slip Code (Auto if blank)</label>
+          <input id="dSlip" placeholder="e.g. SLP-8841" />
         </div>
         <div>
           <label class="field-lbl" for="dStatus">Status</label>
@@ -139,16 +161,19 @@
       </div>
       <div class="grid-2">
         <div>
+          <label class="field-lbl" for="dCustomer">Customer / Destination</label>
+          <input id="dCustomer" placeholder="Name or area" />
+        </div>
+        <div>
           <label class="field-lbl" for="dNote">Rider / Courier / Challan Note</label>
           <input id="dNote" placeholder="Optional e.g. Bike rider, Track ID" />
         </div>
-        <div style="display:flex;align-items:flex-end">
-          <button class="btn btn-primary" id="addDispatchBtn" style="width:100%">+ Save Dispatch Entry</button>
-        </div>
       </div>
+      <button class="btn btn-primary" id="addDispatchBtn" style="width:100%">+ Save Dispatch & Generate Slip Code</button>
 
       <hr style="border:0;border-top:1px solid var(--line);margin:14px 0" />
       <div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap;justify-content:space-between">
+        <input id="dispatchSearch" placeholder="Search Ref ID or Slip Code..." style="flex:1;min-width:160px" />
         <select id="dispatchFilter" style="width:auto">
           <option value="ALL">All Statuses</option>
           <option value="Pending">Pending</option>
@@ -161,7 +186,6 @@
       <div id="dispatchList"></div>
     </section>
 
-    <!-- HANDOVER TAB -->
     <section id="tab-handover" class="card hide">
       <div id="opsSummary"></div>
       <div class="grid-2">
@@ -205,6 +229,10 @@
       renderAll();
     }
 
+    function makeSlipCode() {
+      return 'SLP-' + String(Math.floor(1000 + Math.random() * 9000));
+    }
+
     // STOCK
     document.getElementById('addStockBtn').onclick = () => {
       const name = document.getElementById('sName').value.trim();
@@ -216,17 +244,10 @@
 
       const existing = state.stock.find(x => x.name.toLowerCase() === name.toLowerCase());
       if (existing) {
-        existing.qty = qty;
-        existing.unit = unit;
-        existing.min = min;
-        existing.mode = mode;
+        existing.qty = qty; existing.unit = unit; existing.min = min; existing.mode = mode;
         existing.updatedAt = new Date().toLocaleString();
       } else {
-        state.stock.unshift({
-          id: 'STK-' + Date.now(),
-          name, qty, unit, min, mode,
-          updatedAt: new Date().toLocaleString()
-        });
+        state.stock.unshift({ id: 'STK-' + Date.now(), name, qty, unit, min, mode, updatedAt: new Date().toLocaleString() });
       }
       document.getElementById('sName').value = '';
       document.getElementById('sQty').value = '0';
@@ -246,19 +267,20 @@
       saveState();
     };
 
-    // DISPATCH
+    // DISPATCH + SLIP CODE
     document.getElementById('addDispatchBtn').onclick = () => {
       const ref = document.getElementById('dRef').value.trim() || ('OPS-' + String(Math.floor(1000 + Math.random() * 9000)));
+      const slipCode = (document.getElementById('dSlip').value.trim() || makeSlipCode()).toUpperCase();
       const customer = document.getElementById('dCustomer').value.trim() || 'Walk-in / Local';
       const status = document.getElementById('dStatus').value;
       const note = document.getElementById('dNote').value.trim();
-
       state.dispatches.unshift({
         id: 'DSP-' + Date.now(),
-        ref, customer, status, note,
+        ref, slipCode, customer, status, note,
         updatedAt: new Date().toLocaleString()
       });
       document.getElementById('dRef').value = '';
+      document.getElementById('dSlip').value = '';
       document.getElementById('dCustomer').value = '';
       document.getElementById('dNote').value = '';
       saveState();
@@ -268,8 +290,7 @@
       const order = ['Pending', 'Packed', 'Dispatched', 'Delivered'];
       const d = state.dispatches.find(x => x.id === id);
       if (!d) return;
-      const nextIdx = (order.indexOf(d.status) + 1) % order.length;
-      d.status = order[nextIdx];
+      d.status = order[(order.indexOf(d.status) + 1) % order.length];
       d.updatedAt = new Date().toLocaleString();
       saveState();
     };
@@ -279,9 +300,85 @@
       saveState();
     };
 
+    window.printSlip = (id) => {
+      const d = state.dispatches.find(x => x.id === id);
+      if (!d) return;
+      const w = window.open('', '_blank', 'width=360,height=480');
+      w.document.write(`
+        <html><body style="font-family:monospace;padding:18px">
+          <h3 style="margin:0">QUELV OPS SLIP</h3>
+          <hr/>
+          <div><b>Slip Code:</b> ${d.slipCode}</div>
+          <div><b>Bill Ref:</b> ${d.ref}</div>
+          <div><b>Status:</b> ${d.status}</div>
+          <div><b>Customer:</b> ${d.customer}</div>
+          <div><b>Note:</b> ${d.note || '-'}</div>
+          <div><b>Updated:</b> ${d.updatedAt}</div>
+          <hr/>
+          <div style="font-size:12px">Scan/Verify code at Packing, Dispatch & Delivery.</div>
+        </body></html>`);
+      w.document.close();
+      w.print();
+    };
+
     document.getElementById('clearDeliveredBtn').onclick = () => {
       state.dispatches = state.dispatches.filter(x => x.status !== 'Delivered');
       saveState();
+    };
+
+    // QR SCANNER (BarcodeDetector)
+    let scanStream = null, scanTimer = null;
+    const stopScanner = () => {
+      if (scanTimer) { clearInterval(scanTimer); scanTimer = null; }
+      if (scanStream) { scanStream.getTracks().forEach(t => t.stop()); scanStream = null; }
+      document.getElementById('scannerWrap').classList.add('hide');
+      document.getElementById('startScanBtn').classList.remove('hide');
+      document.getElementById('stopScanBtn').classList.add('hide');
+    };
+
+    document.getElementById('stopScanBtn').onclick = stopScanner;
+    document.getElementById('startScanBtn').onclick = async () => {
+      if (!('BarcodeDetector' in window) || !navigator.mediaDevices?.getUserMedia) {
+        alert('Is browser mein camera QR scanner supported nahi hai. Bill Ref ID box mein code type/paste karke Slip Code generate kar lo.');
+        return;
+      }
+      try {
+        const detector = new BarcodeDetector({ formats: ['qr_code', 'code_128', 'ean_13'] });
+        scanStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+        const video = document.getElementById('qrVideo');
+        video.srcObject = scanStream;
+        await video.play();
+        document.getElementById('scannerWrap').classList.remove('hide');
+        document.getElementById('startScanBtn').classList.add('hide');
+        document.getElementById('stopScanBtn').classList.remove('hide');
+
+        scanTimer = setInterval(async () => {
+          try {
+            const codes = await detector.detect(video);
+            if (!codes.length) return;
+            const val = (codes[0].rawValue || '').trim();
+            if (!val) return;
+            stopScanner();
+
+            const match = state.dispatches.find(
+              x => x.ref.toLowerCase() === val.toLowerCase() || (x.slipCode || '').toLowerCase() === val.toLowerCase()
+            );
+            if (match) {
+              const order = ['Pending', 'Packed', 'Dispatched', 'Delivered'];
+              match.status = order[(order.indexOf(match.status) + 1) % order.length];
+              match.updatedAt = new Date().toLocaleString();
+              saveState();
+              alert(`Scanned ${val} → Status updated to ${match.status}`);
+            } else {
+              document.getElementById('dRef').value = val;
+              document.getElementById('dSlip').value = makeSlipCode();
+              alert(`New Bill QR scanned (${val}). Slip Code ready — Save Dispatch dabao.`);
+            }
+          } catch (_) {}
+        }, 500);
+      } catch (err) {
+        alert('Camera open nahi ho saka: ' + err.message);
+      }
     };
 
     // HANDOVER
@@ -291,21 +388,15 @@
       const note = document.getElementById('hNote').value.trim();
       const lowCount = state.stock.filter(x => x.qty <= x.min).length;
       const openDispatches = state.dispatches.filter(x => x.status !== 'Delivered').length;
-
-      state.handovers.unshift({
-        id: 'HND-' + Date.now(),
-        person, shift, note,
-        lowCount, openDispatches,
-        ts: new Date().toLocaleString()
-      });
+      state.handovers.unshift({ id: 'HND-' + Date.now(), person, shift, note, lowCount, openDispatches, ts: new Date().toLocaleString() });
       document.getElementById('hNote').value = '';
       saveState();
     };
 
     document.getElementById('exportOpsCsv').onclick = () => {
-      const lines = ['type,ref_or_id,name_or_customer,qty_or_status,unit_or_note,updatedAt'];
+      const lines = ['type,ref_or_id,slip_or_name,status_or_qty,note_or_unit,updatedAt'];
       state.stock.forEach(s => lines.push(`STOCK,"${s.id}","${s.name}",${s.qty},"${s.unit} (min ${s.min})","${s.updatedAt}"`));
-      state.dispatches.forEach(d => lines.push(`DISPATCH,"${d.ref}","${d.customer}","${d.status}","${d.note}","${d.updatedAt}"`));
+      state.dispatches.forEach(d => lines.push(`DISPATCH,"${d.ref}","${d.slipCode || ''}","${d.status}","${d.customer} - ${d.note}","${d.updatedAt}"`));
       state.handovers.forEach(h => lines.push(`HANDOVER,"${h.shift}","${h.person}","Low:${h.lowCount} Open:${h.openDispatches}","${h.note}","${h.ts}"`));
       const blob = new Blob([lines.join('\n')], { type: 'text/csv' });
       const a = document.createElement('a');
@@ -315,7 +406,6 @@
     };
 
     function renderAll() {
-      // Stock
       const q = (document.getElementById('stockSearch').value || '').toLowerCase();
       const lowItems = state.stock.filter(x => x.qty <= x.min);
       document.getElementById('lowStockBanner').textContent = `Low Stock: ${lowItems.length}`;
@@ -341,27 +431,33 @@
         </div>`;
       }).join('') : '<div class="muted">No stock items added yet.</div>';
 
-      // Dispatch
+      const dq = (document.getElementById('dispatchSearch').value || '').toLowerCase();
       const df = document.getElementById('dispatchFilter').value;
-      const filteredDispatch = state.dispatches.filter(d => df === 'ALL' || d.status === df);
+      const filteredDispatch = state.dispatches.filter(d => {
+        const statusOk = df === 'ALL' || d.status === df;
+        const textOk = !dq || d.ref.toLowerCase().includes(dq) || (d.slipCode || '').toLowerCase().includes(dq) || d.customer.toLowerCase().includes(dq);
+        return statusOk && textOk;
+      });
       document.getElementById('dispatchList').innerHTML = filteredDispatch.length ? filteredDispatch.map(d => {
         const cls = 'tag-' + d.status.toLowerCase();
+        const slip = d.slipCode || 'SLP-GEN';
         return `
         <div class="item-row">
           <div>
             <strong>${d.ref}</strong>
+            <span class="tag tag-slip">${slip}</span>
             <span class="tag ${cls}">${d.status}</span>
             <div class="muted" style="margin-top:3px">${d.customer}${d.note ? ' · ' + d.note : ''}</div>
             <div class="muted" style="font-size:11.5px">${d.updatedAt}</div>
           </div>
-          <div style="display:flex;gap:4px">
+          <div style="display:flex;gap:4px;flex-wrap:wrap">
             <button class="btn btn-soft btn-sm" onclick="cycleDispatchStatus('${d.id}')">Next Status →</button>
+            <button class="btn btn-soft btn-sm" onclick="printSlip('${d.id}')">Slip</button>
             <button class="btn btn-soft btn-sm" onclick="deleteDispatch('${d.id}')">✕</button>
           </div>
         </div>`;
       }).join('') : '<div class="muted">No matching dispatches found.</div>';
 
-      // Summary & Handover
       const openDisp = state.dispatches.filter(x => x.status !== 'Delivered').length;
       document.getElementById('opsSummary').innerHTML = `
         <div class="summary-grid">
@@ -376,16 +472,18 @@
           <div>
             <strong>${h.shift}</strong> · ${h.person}
             <div class="muted" style="margin-top:2px">Low Stock: ${h.lowCount} · Open Dispatches: ${h.openDispatches}</div>
-            <div class="muted" style="color:#334155;margin-top:3px">${h.note || '—'}</div>
+            <div class="muted" style="color:#cbd5e1;margin-top:3px">${h.note || '—'}</div>
           </div>
           <div class="muted" style="font-size:11.5px">${h.ts}</div>
         </div>`).join('') : '<div class="muted">No shift handover logs yet.</div>';
     }
 
     document.getElementById('stockSearch').oninput = renderAll;
+    document.getElementById('dispatchSearch').oninput = renderAll;
     document.getElementById('dispatchFilter').onchange = renderAll;
     document.querySelectorAll('nav button').forEach(btn => {
       btn.onclick = () => {
+        if (btn.dataset.tab !== 'dispatch') stopScanner();
         document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
         btn.classList.add('active');
         ['stock','dispatch','handover'].forEach(t => document.getElementById('tab-'+t).classList.toggle('hide', t !== btn.dataset.tab));
