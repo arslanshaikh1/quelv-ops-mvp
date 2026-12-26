@@ -79,44 +79,47 @@
 
   <main>
     <section id="tab-stock" class="card">
+      <div class="grid-3">
+        <div>
+          <label class="field-lbl" for="sMode">Industry Mode</label>
+          <select id="sMode">
+            <option value="Apparel">Apparel / Garments</option>
+            <option value="Jewellery">Jewellery</option>
+            <option value="Grocery">Grocery (Kirana)</option>
+            <option value="Retail">Retail / General</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-lbl" for="sVariant">Size / Purity / Pack</label>
+          <select id="sVariant"></select>
+        </div>
+        <div>
+          <label class="field-lbl" for="sUnit">Unit</label>
+          <select id="sUnit"></select>
+        </div>
+      </div>
+
       <div class="grid-4">
         <div>
           <label class="field-lbl" for="sName">Item Name</label>
-          <input id="sName" placeholder="e.g. Cotton Kurti, Gold Ring" />
+          <input id="sName" placeholder="e.g. Cotton Kurti, 22K Ring" />
         </div>
         <div>
           <label class="field-lbl" for="sQty">Stock Qty</label>
           <input id="sQty" type="number" min="0" step="0.01" value="0" />
         </div>
         <div>
-          <label class="field-lbl" for="sUnit">Unit</label>
-          <select id="sUnit">
-            <option value="pcs">pcs</option>
-            <option value="kg">kg</option>
-            <option value="g">g</option>
-            <option value="L">L</option>
-            <option value="pack">pack</option>
-            <option value="box">box</option>
-          </select>
-        </div>
-        <div>
           <label class="field-lbl" for="sMin">Low-Stock Alert At</label>
           <input id="sMin" type="number" min="0" step="0.01" value="5" />
         </div>
-      </div>
-      <div class="actions" style="justify-content:space-between;align-items:center">
-        <select id="sMode" style="width:auto">
-          <option value="Apparel">Apparel / Garments</option>
-          <option value="Retail">Retail / General</option>
-          <option value="Grocery">Grocery (Kirana)</option>
-          <option value="Jewellery">Jewellery</option>
-        </select>
-        <button class="btn btn-primary" id="addStockBtn">+ Add / Update Stock</button>
+        <div style="display:flex;align-items:flex-end">
+          <button class="btn btn-primary" id="addStockBtn" style="width:100%">+ Save Stock</button>
+        </div>
       </div>
 
       <hr style="border:0;border-top:1px solid var(--line);margin:14px 0" />
       <div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap">
-        <input id="stockSearch" placeholder="Search stock item..." style="flex:1;min-width:160px" />
+        <input id="stockSearch" placeholder="Search item, size, or purity..." style="flex:1;min-width:160px" />
         <span id="lowStockBanner" class="tag tag-low" style="align-self:center;padding:6px 10px">Low Stock: 0</span>
       </div>
       <div id="stockList"></div>
@@ -144,7 +147,7 @@
       <div class="grid-3">
         <div>
           <label class="field-lbl" for="dRef">Bill Ref ID / QR Value</label>
-          <input id="dRef" placeholder="e.g. QLV-BILL-20261225-1042" />
+          <input id="dRef" placeholder="e.g. QLV-BILL-20261226-1042" />
         </div>
         <div>
           <label class="field-lbl" for="dSlip">Slip Code (Auto if blank)</label>
@@ -218,12 +221,39 @@
   </main>
 
   <script>
-    const DB_KEY = 'quelv_ops_data_v1';
+    const DB_KEY = 'quelv_ops_data_v2';
+    const MODE_PRESETS = {
+      Apparel: {
+        variants: ['Size: S', 'Size: M', 'Size: L', 'Size: XL', 'Size: XXL', 'Free Size', 'Set / Combo'],
+        units: ['pcs', 'set', 'pack', 'box']
+      },
+      Jewellery: {
+        variants: ['24K Gold', '22K Gold', '18K Gold', '925 Silver', 'Bridal Lot', 'Loose Stone'],
+        units: ['g', 'mg', 'pcs']
+      },
+      Grocery: {
+        variants: ['Loose', '500g Pack', '1kg Pack', '5kg Bag', '1L Pouch', 'Master Box'],
+        units: ['kg', 'g', 'L', 'pack', 'box']
+      },
+      Retail: {
+        variants: ['Standard', 'Pack', 'Case', 'Lot'],
+        units: ['pcs', 'pack', 'box']
+      }
+    };
+
     let state = JSON.parse(localStorage.getItem(DB_KEY) || 'null') || {
       stock: [],
       dispatches: [],
       handovers: []
     };
+
+    function syncModeOptions() {
+      const mode = document.getElementById('sMode').value;
+      const preset = MODE_PRESETS[mode] || MODE_PRESETS.Retail;
+      document.getElementById('sVariant').innerHTML = preset.variants.map(v => `<option value="${v}">${v}</option>`).join('');
+      document.getElementById('sUnit').innerHTML = preset.units.map(u => `<option value="${u}">${u}</option>`).join('');
+    }
+    document.getElementById('sMode').onchange = syncModeOptions;
 
     function saveState() {
       localStorage.setItem(DB_KEY, JSON.stringify(state));
@@ -255,21 +285,26 @@
       }
     }
 
-    // STOCK
     document.getElementById('addStockBtn').onclick = () => {
       const name = document.getElementById('sName').value.trim();
       const qty = parseFloat(document.getElementById('sQty').value) || 0;
       const unit = document.getElementById('sUnit').value;
+      const variant = document.getElementById('sVariant').value;
       const min = parseFloat(document.getElementById('sMin').value) || 0;
       const mode = document.getElementById('sMode').value;
       if (!name) return alert('Please enter item name.');
 
-      const existing = state.stock.find(x => x.name.toLowerCase() === name.toLowerCase());
+      const existing = state.stock.find(
+        x => x.name.toLowerCase() === name.toLowerCase() && (x.variant || '') === variant
+      );
       if (existing) {
         existing.qty = qty; existing.unit = unit; existing.min = min; existing.mode = mode;
         existing.updatedAt = new Date().toLocaleString();
       } else {
-        state.stock.unshift({ id: 'STK-' + Date.now(), name, qty, unit, min, mode, updatedAt: new Date().toLocaleString() });
+        state.stock.unshift({
+          id: 'STK-' + Date.now(), name, variant, qty, unit, min, mode,
+          updatedAt: new Date().toLocaleString()
+        });
       }
       document.getElementById('sName').value = '';
       document.getElementById('sQty').value = '0';
@@ -279,7 +314,7 @@
     window.adjustStock = (id, delta) => {
       const item = state.stock.find(x => x.id === id);
       if (!item) return;
-      item.qty = Math.max(0, Number((item.qty + delta).toFixed(2)));
+      item.qty = Math.max(0, Number((item.qty + delta).toFixed(3)));
       item.updatedAt = new Date().toLocaleString();
       saveState();
     };
@@ -289,7 +324,6 @@
       saveState();
     };
 
-    // DISPATCH + SLIP CODE
     document.getElementById('addDispatchBtn').onclick = () => {
       const ref = document.getElementById('dRef').value.trim() || ('OPS-' + String(Math.floor(1000 + Math.random() * 9000)));
       const dup = state.dispatches.find(x => x.ref.toLowerCase() === ref.toLowerCase() && x.status !== 'Delivered');
@@ -301,8 +335,7 @@
       const status = document.getElementById('dStatus').value;
       const note = document.getElementById('dNote').value.trim();
       state.dispatches.unshift({
-        id: 'DSP-' + Date.now(),
-        ref, slipCode, customer, status, note,
+        id: 'DSP-' + Date.now(), ref, slipCode, customer, status, note,
         updatedAt: new Date().toLocaleString()
       });
       document.getElementById('dRef').value = '';
@@ -350,7 +383,7 @@
             <div><b>Updated:</b> ${d.updatedAt}</div>
           </div>
           <hr/>
-          <div style="font-size:12px">Scan/Verify code at Packing, Dispatch & Delivery.</div>
+          <div style="font-size:12px">Verify at Packing, Dispatch & Delivery.</div>
         </body></html>`);
       w.document.close();
       w.print();
@@ -361,7 +394,6 @@
       saveState();
     };
 
-    // QR SCANNER (BarcodeDetector)
     let scanStream = null, scanTimer = null;
     const stopScanner = () => {
       if (scanTimer) { clearInterval(scanTimer); scanTimer = null; }
@@ -374,7 +406,7 @@
     document.getElementById('stopScanBtn').onclick = stopScanner;
     document.getElementById('startScanBtn').onclick = async () => {
       if (!('BarcodeDetector' in window) || !navigator.mediaDevices?.getUserMedia) {
-        alert('Is browser mein camera QR scanner supported nahi hai. Bill Ref ID box mein code daal kar Match & Advance use karo.');
+        alert('Is browser mein camera QR scanner supported nahi hai. Ref/Slip daal kar Match & Advance use karo.');
         return;
       }
       try {
@@ -394,8 +426,7 @@
             const raw = (codes[0].rawValue || '').trim();
             if (!raw) return;
             stopScanner();
-            const val = raw.split('|')[0].trim();
-            advanceCode(val);
+            advanceCode(raw.split('|')[0].trim());
           } catch (_) {}
         }, 500);
       } catch (err) {
@@ -403,7 +434,6 @@
       }
     };
 
-    // HANDOVER
     document.getElementById('saveHandoverBtn').onclick = () => {
       const person = document.getElementById('hPerson').value.trim() || 'Staff';
       const shift = document.getElementById('hShift').value;
@@ -416,8 +446,8 @@
     };
 
     document.getElementById('exportOpsCsv').onclick = () => {
-      const lines = ['type,ref_or_id,slip_or_name,status_or_qty,note_or_unit,updatedAt'];
-      state.stock.forEach(s => lines.push(`STOCK,"${s.id}","${s.name}",${s.qty},"${s.unit} (min ${s.min})","${s.updatedAt}"`));
+      const lines = ['type,ref_or_id,variant_or_slip,status_or_qty,note_or_unit,updatedAt'];
+      state.stock.forEach(s => lines.push(`STOCK,"${s.id}","${s.name} (${s.variant || ''})",${s.qty},"${s.unit} (min ${s.min})","${s.updatedAt}"`));
       state.dispatches.forEach(d => lines.push(`DISPATCH,"${d.ref}","${d.slipCode || ''}","${d.status}","${d.customer} - ${d.note}","${d.updatedAt}"`));
       state.handovers.forEach(h => lines.push(`HANDOVER,"${h.shift}","${h.person}","Low:${h.lowCount} Open:${h.openDispatches}","${h.note}","${h.ts}"`));
       const blob = new Blob([lines.join('\n')], { type: 'text/csv' });
@@ -431,7 +461,9 @@
       const q = (document.getElementById('stockSearch').value || '').toLowerCase();
       const lowItems = state.stock.filter(x => x.qty <= x.min);
       document.getElementById('lowStockBanner').textContent = `Low Stock: ${lowItems.length}`;
-      const filteredStock = state.stock.filter(x => x.name.toLowerCase().includes(q) || x.mode.toLowerCase().includes(q));
+      const filteredStock = state.stock.filter(
+        x => x.name.toLowerCase().includes(q) || x.mode.toLowerCase().includes(q) || (x.variant || '').toLowerCase().includes(q)
+      );
       document.getElementById('stockList').innerHTML = filteredStock.length ? filteredStock.map(s => {
         const isLow = s.qty <= s.min;
         return `
@@ -439,6 +471,7 @@
           <div>
             <strong>${s.name}</strong>
             <span class="tag">${s.mode}</span>
+            ${s.variant ? `<span class="tag tag-slip">${s.variant}</span>` : ''}
             <span class="tag ${isLow ? 'tag-low' : 'tag-ok'}">${isLow ? 'Low Stock' : 'In Stock'}</span>
             <div class="muted" style="margin-top:3px">Alert at ≤ ${s.min} ${s.unit} · Updated ${s.updatedAt}</div>
           </div>
@@ -462,12 +495,11 @@
       });
       document.getElementById('dispatchList').innerHTML = filteredDispatch.length ? filteredDispatch.map(d => {
         const cls = 'tag-' + d.status.toLowerCase();
-        const slip = d.slipCode || 'SLP-GEN';
         return `
         <div class="item-row">
           <div>
             <strong>${d.ref}</strong>
-            <span class="tag tag-slip">${slip}</span>
+            <span class="tag tag-slip">${d.slipCode || 'SLP-GEN'}</span>
             <span class="tag ${cls}">${d.status}</span>
             <div class="muted" style="margin-top:3px">${d.customer}${d.note ? ' · ' + d.note : ''}</div>
             <div class="muted" style="font-size:11.5px">${d.updatedAt}</div>
@@ -516,7 +548,7 @@
       document.getElementById('netStatus').textContent = navigator.onLine ? 'Online · Local-First' : 'Offline · Saved Local';
     };
     window.addEventListener('online', syncNet); window.addEventListener('offline', syncNet);
-    syncNet(); renderAll();
+    syncNet(); syncModeOptions(); renderAll();
 
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
