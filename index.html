@@ -49,6 +49,8 @@
     .tag-slip{background:rgba(255,255,255,.08);color:#e2e8f0;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
     .tag-counter{background:rgba(168,85,247,.18);color:#d8b4fe}
     .tag-online{background:var(--blue-soft);color:var(--blue)}
+    .tag-paid{background:var(--green-soft);color:var(--green)}
+    .tag-cod{background:var(--amber-soft);color:var(--amber)}
     .tag-low{background:var(--red-soft);color:var(--red)}
     .tag-ok{background:var(--green-soft);color:var(--green)}
     .tag-pending{background:var(--amber-soft);color:var(--amber)}
@@ -88,54 +90,25 @@
   </nav>
 
   <main>
-    <!-- STOCK TAB -->
     <section id="tab-stock" class="card">
       <div id="staffLockNote" class="lock-banner">
         <span>Staff Mode: Naya item add, alert limit badalna, aur delete OWNER PIN se locked hai.</span>
         <button class="btn btn-soft btn-sm" onclick="toggleOwnerMode()">Unlock Owner</button>
       </div>
-
       <div id="ownerStockForm" class="hide">
         <div class="grid-3">
-          <div>
-            <label class="field-lbl" for="sMode">Industry Mode</label>
-            <select id="sMode">
-              <option value="Apparel">Apparel / Garments</option>
-              <option value="Jewellery">Jewellery</option>
-              <option value="Grocery">Grocery (Kirana)</option>
-              <option value="Retail">Retail / General</option>
-            </select>
-          </div>
-          <div>
-            <label class="field-lbl" for="sVariant">Size / Purity / Pack</label>
-            <select id="sVariant"></select>
-          </div>
-          <div>
-            <label class="field-lbl" for="sUnit">Unit</label>
-            <select id="sUnit"></select>
-          </div>
+          <div><label class="field-lbl" for="sMode">Industry Mode</label><select id="sMode"><option value="Apparel">Apparel / Garments</option><option value="Jewellery">Jewellery</option><option value="Grocery">Grocery (Kirana)</option><option value="Retail">Retail / General</option></select></div>
+          <div><label class="field-lbl" for="sVariant">Size / Purity / Pack</label><select id="sVariant"></select></div>
+          <div><label class="field-lbl" for="sUnit">Unit</label><select id="sUnit"></select></div>
         </div>
-
         <div class="grid-4">
-          <div>
-            <label class="field-lbl" for="sName">Item Name</label>
-            <input id="sName" placeholder="e.g. Cotton Kurti" />
-          </div>
-          <div>
-            <label class="field-lbl" for="sQty">Stock Qty</label>
-            <input id="sQty" type="number" min="0" step="0.01" value="0" />
-          </div>
-          <div>
-            <label class="field-lbl" for="sMin">Low-Stock Alert At</label>
-            <input id="sMin" type="number" min="0" step="0.01" value="5" />
-          </div>
-          <div style="display:flex;align-items:flex-end">
-            <button class="btn btn-primary" id="addStockBtn" style="width:100%">+ Save Stock</button>
-          </div>
+          <div><label class="field-lbl" for="sName">Item Name</label><input id="sName" placeholder="e.g. Cotton Kurti" /></div>
+          <div><label class="field-lbl" for="sQty">Stock Qty</label><input id="sQty" type="number" min="0" step="0.01" value="0" /></div>
+          <div><label class="field-lbl" for="sMin">Low-Stock Alert At</label><input id="sMin" type="number" min="0" step="0.01" value="5" /></div>
+          <div style="display:flex;align-items:flex-end"><button class="btn btn-primary" id="addStockBtn" style="width:100%">+ Save Stock</button></div>
         </div>
         <hr style="border:0;border-top:1px solid var(--line);margin:14px 0" />
       </div>
-
       <div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap">
         <input id="stockSearch" placeholder="Search item, size, or purity..." style="flex:1;min-width:160px" />
         <span id="lowStockBanner" class="tag tag-low" style="align-self:center;padding:6px 10px">Low Stock: 0</span>
@@ -143,13 +116,12 @@
       <div id="stockList"></div>
     </section>
 
-    <!-- DISPATCH TAB -->
     <section id="tab-dispatch" class="card hide">
       <div class="box">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
           <div>
             <strong style="font-size:13.5px">1-Click Bill Sync (QR / Paste)</strong>
-            <div class="muted">Example: <code>QLV-SYNC|REF:QLV-BILL-101|TYPE:ONLINE|CUST:Ramesh|ITEM:Cotton Kurti:1</code></div>
+            <div class="muted">Example: <code>QLV-SYNC|REF:QLV-BILL-101|TYPE:ONLINE|PAY:COD|AMT:1499|CUST:Aarav|ITEM:Cotton Kurti:1</code></div>
           </div>
           <div style="display:flex;gap:6px;flex-wrap:wrap">
             <button class="btn btn-primary btn-sm" id="startScanBtn">Scan Bill QR</button>
@@ -157,7 +129,7 @@
           </div>
         </div>
         <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap">
-          <input id="syncPaste" placeholder="Paste QLV-SYNC|REF:...|ITEM:Cotton Kurti:3" style="flex:1;min-width:200px" />
+          <input id="syncPaste" placeholder="Paste QLV-SYNC|REF:...|PAY:COD|AMT:1499|ITEM:Cotton Kurti:1" style="flex:1;min-width:200px" />
           <button class="btn btn-primary btn-sm" id="applySyncBtn">Apply Sync</button>
         </div>
         <div id="scannerWrap" class="hide" style="margin-top:10px">
@@ -166,110 +138,56 @@
         </div>
       </div>
 
-      <div class="grid-3">
-        <div>
-          <label class="field-lbl" for="dType">Order Type</label>
-          <select id="dType">
-            <option value="Counter">Counter Sale (Walk-in)</option>
-            <option value="Online">Online / Delivery</option>
-          </select>
-        </div>
-        <div>
-          <label class="field-lbl" for="dRef">Bill Ref ID</label>
-          <input id="dRef" placeholder="e.g. QLV-BILL-101" />
-        </div>
-        <div>
-          <label class="field-lbl" for="dStatus">Status</label>
-          <select id="dStatus">
-            <option value="Delivered">Delivered</option>
-            <option value="Pending">Pending</option>
-            <option value="Packed">Packed</option>
-            <option value="Dispatched">Dispatched</option>
-          </select>
-        </div>
+      <div class="grid-4">
+        <div><label class="field-lbl" for="dType">Order Type</label><select id="dType"><option value="Counter">Counter Sale</option><option value="Online">Online / Delivery</option></select></div>
+        <div><label class="field-lbl" for="dRef">Bill Ref ID</label><input id="dRef" placeholder="e.g. QLV-BILL-101" /></div>
+        <div><label class="field-lbl" for="dPay">Payment</label><select id="dPay"><option value="PAID">PAID (Done)</option><option value="COD">COD (Collect)</option></select></div>
+        <div><label class="field-lbl" for="dAmount">Amount (₹)</label><input id="dAmount" type="number" min="0" step="1" placeholder="e.g. 1499" /></div>
+      </div>
+
+      <div class="grid-4">
+        <div><label class="field-lbl" for="dItem">Deduct Stock Item</label><select id="dItem"></select></div>
+        <div><label class="field-lbl" for="dQty">Qty Sold</label><input id="dQty" type="number" min="0" step="0.01" value="1" /></div>
+        <div><label class="field-lbl" for="dStatus">Status</label><select id="dStatus"><option value="Delivered">Delivered</option><option value="Pending">Pending</option><option value="Packed">Packed</option><option value="Dispatched">Dispatched</option></select></div>
+        <div><label class="field-lbl" for="dSlip">Slip Code (Auto)</label><input id="dSlip" placeholder="e.g. SLP-8841" /></div>
       </div>
 
       <div class="grid-3">
-        <div>
-          <label class="field-lbl" for="dItem">Deduct Stock Item</label>
-          <select id="dItem"></select>
-        </div>
-        <div>
-          <label class="field-lbl" for="dQty">Qty Sold</label>
-          <input id="dQty" type="number" min="0" step="0.01" value="1" />
-        </div>
-        <div>
-          <label class="field-lbl" for="dSlip">Slip Code (Auto if blank)</label>
-          <input id="dSlip" placeholder="e.g. SLP-8841" />
-        </div>
+        <div><label class="field-lbl" for="dCustomer">Customer / Area</label><input id="dCustomer" placeholder="Name or destination" /></div>
+        <div><label class="field-lbl" for="dPhone">WhatsApp (Optional)</label><input id="dPhone" placeholder="e.g. 9876543210" /></div>
+        <div><label class="field-lbl" for="dNote">Rider / Courier Note</label><input id="dNote" placeholder="Optional e.g. Bike rider" /></div>
       </div>
 
-      <div class="grid-3">
-        <div>
-          <label class="field-lbl" for="dCustomer">Customer / Area</label>
-          <input id="dCustomer" placeholder="Name or destination" />
-        </div>
-        <div>
-          <label class="field-lbl" for="dPhone">WhatsApp (Optional)</label>
-          <input id="dPhone" placeholder="e.g. 9876543210" />
-        </div>
-        <div>
-          <label class="field-lbl" for="dNote">Rider / Courier Note</label>
-          <input id="dNote" placeholder="Optional e.g. Bike rider" />
-        </div>
-      </div>
-
-      <button class="btn btn-primary" id="addDispatchBtn" style="width:100%">+ Save Order, Auto-Cut Stock & Generate Slip</button>
+      <button class="btn btn-primary" id="addDispatchBtn" style="width:100%">+ Save Order, Auto-Cut Stock & Generate QR Slip</button>
 
       <hr style="border:0;border-top:1px solid var(--line);margin:14px 0" />
       <div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap;justify-content:space-between">
-        <input id="dispatchSearch" placeholder="Search Ref, Slip, or Customer..." style="flex:1;min-width:160px" />
-        <select id="dispatchFilter" style="width:auto">
-          <option value="ALL">All Statuses</option>
-          <option value="Pending">Pending</option>
-          <option value="Packed">Packed</option>
-          <option value="Dispatched">Dispatched</option>
-          <option value="Delivered">Delivered</option>
-        </select>
+        <input id="dispatchSearch" placeholder="Search Ref, Slip, COD/PAID, or Customer..." style="flex:1;min-width:160px" />
+        <select id="dispatchFilter" style="width:auto"><option value="ALL">All Statuses</option><option value="Pending">Pending</option><option value="Packed">Packed</option><option value="Dispatched">Dispatched</option><option value="Delivered">Delivered</option></select>
         <button class="btn btn-soft btn-sm" id="clearDeliveredBtn">Clear Delivered</button>
       </div>
       <div id="dispatchList"></div>
     </section>
 
-    <!-- HANDOVER TAB -->
     <section id="tab-handover" class="card hide">
       <div id="opsSummary"></div>
       <div class="grid-2">
-        <div>
-          <label class="field-lbl" for="hPerson">Shift Manager / Staff Name</label>
-          <input id="hPerson" placeholder="Who is handing over?" />
-        </div>
-        <div>
-          <label class="field-lbl" for="hShift">Shift</label>
-          <select id="hShift">
-            <option value="Morning">Morning Shift</option>
-            <option value="Evening">Evening Shift</option>
-            <option value="Closing">Day Close</option>
-          </select>
-        </div>
+        <div><label class="field-lbl" for="hPerson">Shift Manager / Staff Name</label><input id="hPerson" placeholder="Who is handing over?" /></div>
+        <div><label class="field-lbl" for="hShift">Shift</label><select id="hShift"><option value="Morning">Morning Shift</option><option value="Evening">Evening Shift</option><option value="Closing">Day Close</option></select></div>
       </div>
-      <div>
-        <label class="field-lbl" for="hNote">Handover Notes</label>
-        <textarea id="hNote" rows="3" placeholder="Shortages, pending riders, cash check..."></textarea>
-      </div>
+      <div><label class="field-lbl" for="hNote">Handover Notes (COD cash tally, shortages)</label><textarea id="hNote" rows="3" placeholder="COD collected, pending riders, cash check..."></textarea></div>
       <div class="actions">
         <button class="btn btn-primary" id="saveHandoverBtn">Save Handover Log</button>
         <button class="btn btn-soft" id="exportOpsCsv">Export Ops CSV</button>
       </div>
-
       <hr style="border:0;border-top:1px solid var(--line);margin:14px 0" />
       <div id="handoverList"></div>
     </section>
   </main>
 
   <script>
-    const DB_KEY = 'quelv_ops_data_v5';
-    const OWNER_PIN = '1234'; // Change before real deployment
+    const DB_KEY = 'quelv_ops_data_v6';
+    const OWNER_PIN = '1234';
     let isOwner = false;
 
     const MODE_PRESETS = {
@@ -279,9 +197,7 @@
       Retail: { variants: ['Standard','Pack','Case','Lot'], units: ['pcs','pack','box'] }
     };
 
-    let state = JSON.parse(localStorage.getItem(DB_KEY) || 'null') || {
-      stock: [], dispatches: [], handovers: []
-    };
+    let state = JSON.parse(localStorage.getItem(DB_KEY) || 'null') || { stock: [], dispatches: [], handovers: [] };
 
     function syncRoleUI() {
       const btn = document.getElementById('roleToggleBtn');
@@ -290,23 +206,14 @@
       document.getElementById('ownerStockForm').classList.toggle('hide', !isOwner);
       document.getElementById('staffLockNote').classList.toggle('hide', isOwner);
       document.getElementById('clearDeliveredBtn').disabled = !isOwner;
-      document.getElementById('clearDeliveredBtn').title = isOwner ? '' : 'Owner PIN required';
       renderAll();
     }
 
     window.toggleOwnerMode = () => {
-      if (isOwner) {
-        isOwner = false;
-        syncRoleUI();
-        return;
-      }
+      if (isOwner) { isOwner = false; syncRoleUI(); return; }
       const pin = prompt('Owner PIN enter karo:');
-      if (pin === OWNER_PIN) {
-        isOwner = true;
-        syncRoleUI();
-      } else if (pin !== null) {
-        alert('Galat PIN.');
-      }
+      if (pin === OWNER_PIN) { isOwner = true; syncRoleUI(); }
+      else if (pin !== null) alert('Galat PIN.');
     };
     document.getElementById('roleToggleBtn').onclick = toggleOwnerMode;
 
@@ -319,17 +226,13 @@
     document.getElementById('sMode').onchange = syncModeOptions;
 
     document.getElementById('dType').onchange = () => {
-      document.getElementById('dStatus').value = document.getElementById('dType').value === 'Counter' ? 'Delivered' : 'Pending';
+      const isCounter = document.getElementById('dType').value === 'Counter';
+      document.getElementById('dStatus').value = isCounter ? 'Delivered' : 'Pending';
+      document.getElementById('dPay').value = isCounter ? 'PAID' : 'COD';
     };
 
-    function saveState() {
-      localStorage.setItem(DB_KEY, JSON.stringify(state));
-      renderAll();
-    }
-
-    function makeSlipCode() {
-      return 'SLP-' + String(Math.floor(1000 + Math.random() * 9000));
-    }
+    function saveState() { localStorage.setItem(DB_KEY, JSON.stringify(state)); renderAll(); }
+    function makeSlipCode() { return 'SLP-' + String(Math.floor(1000 + Math.random() * 9000)); }
 
     function deductStockById(stockId, qtySold, ref) {
       if (!stockId || !qtySold || qtySold <= 0) return null;
@@ -346,12 +249,14 @@
       if (!text) return;
       if (text.startsWith('QLV-SYNC|')) {
         const parts = text.split('|').slice(1);
-        let ref = '', cust = '', itemStr = '', type = 'Online';
+        let ref = '', cust = '', itemStr = '', type = 'Online', pay = 'COD', amt = '';
         parts.forEach(p => {
           if (p.startsWith('REF:')) ref = p.slice(4).trim();
           if (p.startsWith('CUST:')) cust = p.slice(5).trim();
           if (p.startsWith('ITEM:')) itemStr = p.slice(5).trim();
           if (p.startsWith('TYPE:')) type = p.slice(5).trim().toLowerCase() === 'counter' ? 'Counter' : 'Online';
+          if (p.startsWith('PAY:')) pay = p.slice(4).trim().toUpperCase() === 'PAID' ? 'PAID' : 'COD';
+          if (p.startsWith('AMT:')) amt = p.slice(4).trim();
         });
         if (!ref) return alert('Sync code mein REF missing hai.');
         const dup = state.dispatches.find(x => x.ref.toLowerCase() === ref.toLowerCase());
@@ -360,7 +265,7 @@
           dup.status = order[(order.indexOf(dup.status) + 1) % order.length];
           dup.updatedAt = new Date().toLocaleString();
           saveState();
-          return alert(`Bill ${ref} status updated → ${dup.status}`);
+          return alert(`Bill ${ref} status → ${dup.status} (${dup.pay} ₹${dup.amount || 0})`);
         }
         let note = '';
         if (itemStr && itemStr.includes(':')) {
@@ -369,19 +274,17 @@
           const stockMatch = state.stock.find(s => s.name.toLowerCase() === iName.trim().toLowerCase());
           if (stockMatch && iQty > 0) {
             deductStockById(stockMatch.id, iQty, ref);
-            note = `Auto-cut ${iQty} ${stockMatch.unit} of ${stockMatch.name} (Left: ${stockMatch.qty})`;
-          } else {
-            note = `Item: ${itemStr}`;
-          }
+            note = `Auto-cut ${iQty} ${stockMatch.unit} ${stockMatch.name} (Left: ${stockMatch.qty})`;
+          } else note = `Item: ${itemStr}`;
         }
         state.dispatches.unshift({
-          id: 'DSP-' + Date.now(), ref, slipCode: makeSlipCode(),
-          type, status: type === 'Counter' ? 'Delivered' : 'Pending',
+          id: 'DSP-' + Date.now(), ref, slipCode: makeSlipCode(), type, pay, amount: amt,
+          status: type === 'Counter' ? 'Delivered' : 'Pending',
           customer: cust || 'Walk-in / Local', phone: '', note, updatedAt: new Date().toLocaleString()
         });
         document.getElementById('syncPaste').value = '';
         saveState();
-        alert(`Synced (${type})! ${ref} added & stock updated.`);
+        alert(`Synced! ${ref} (${pay}${amt ? ' ₹' + amt : ''})`);
         return;
       }
       const clean = text.split('|')[0].trim();
@@ -391,11 +294,11 @@
         match.status = order[(order.indexOf(match.status) + 1) % order.length];
         match.updatedAt = new Date().toLocaleString();
         saveState();
-        alert(`Matched ${match.slipCode} → ${match.status}`);
+        alert(`Matched ${match.slipCode} → ${match.status} | ${match.pay}${match.amount ? ' ₹' + match.amount : ''}`);
       } else {
         document.getElementById('dRef').value = clean;
         if (!document.getElementById('dSlip').value.trim()) document.getElementById('dSlip').value = makeSlipCode();
-        alert('Naya Bill Ref ready hai — Save Order dabao.');
+        alert('Naya Bill Ref ready hai — PAY/AMT set karke Save Order dabao.');
       }
     }
 
@@ -413,21 +316,16 @@
       const existing = state.stock.find(x => x.name.toLowerCase() === name.toLowerCase() && (x.variant || '') === variant);
       if (existing) {
         existing.qty = qty; existing.unit = unit; existing.min = min; existing.mode = mode;
-        existing.lastNote = `Owner update → ${qty} ${unit}`;
-        existing.updatedAt = new Date().toLocaleString();
+        existing.lastNote = `Owner update → ${qty} ${unit}`; existing.updatedAt = new Date().toLocaleString();
       } else {
-        state.stock.unshift({
-          id: 'STK-' + Date.now(), name, variant, qty, unit, min, mode,
-          lastNote: `Opening stock: ${qty} ${unit}`, updatedAt: new Date().toLocaleString()
-        });
+        state.stock.unshift({ id: 'STK-' + Date.now(), name, variant, qty, unit, min, mode, lastNote: `Opening stock: ${qty} ${unit}`, updatedAt: new Date().toLocaleString() });
       }
-      document.getElementById('sName').value = '';
-      document.getElementById('sQty').value = '0';
+      document.getElementById('sName').value = ''; document.getElementById('sQty').value = '0';
       saveState();
     };
 
     window.adjustStock = (id, delta) => {
-      if (delta > 0 && !isOwner) return alert('Stock badhane (+1) ke liye Owner PIN chahiye. Staff sirf -1 cut kar sakta hai.');
+      if (delta > 0 && !isOwner) return alert('Stock badhane (+1) ke liye Owner PIN chahiye.');
       const item = state.stock.find(x => x.id === id);
       if (!item) return;
       item.qty = Math.max(0, Number((item.qty + delta).toFixed(3)));
@@ -435,16 +333,13 @@
       item.updatedAt = new Date().toLocaleString();
       saveState();
     };
-
-    window.deleteStock = (id) => {
-      if (!isOwner) return alert('Stock delete karne ke liye Owner PIN chahiye.');
-      state.stock = state.stock.filter(x => x.id !== id);
-      saveState();
-    };
+    window.deleteStock = (id) => { if (!isOwner) return alert('Owner PIN chahiye.'); state.stock = state.stock.filter(x => x.id !== id); saveState(); };
 
     document.getElementById('addDispatchBtn').onclick = () => {
       const type = document.getElementById('dType').value;
       const ref = document.getElementById('dRef').value.trim() || ((type === 'Counter' ? 'CTR-' : 'ONL-') + String(Math.floor(1000 + Math.random() * 9000)));
+      const pay = document.getElementById('dPay').value;
+      const amount = document.getElementById('dAmount').value.trim();
       const slipCode = (document.getElementById('dSlip').value.trim() || makeSlipCode()).toUpperCase();
       const status = document.getElementById('dStatus').value;
       const customer = document.getElementById('dCustomer').value.trim() || (type === 'Counter' ? 'Walk-in Cash' : 'Online Customer');
@@ -460,15 +355,10 @@
         note = note ? `${note} · ${autoTxt}` : autoTxt;
       }
 
-      state.dispatches.unshift({
-        id: 'DSP-' + Date.now(), ref, slipCode, type, customer, phone, status, note,
-        updatedAt: new Date().toLocaleString()
-      });
-      document.getElementById('dRef').value = '';
-      document.getElementById('dSlip').value = '';
-      document.getElementById('dCustomer').value = '';
-      document.getElementById('dPhone').value = '';
-      document.getElementById('dNote').value = '';
+      state.dispatches.unshift({ id: 'DSP-' + Date.now(), ref, slipCode, type, pay, amount, customer, phone, status, note, updatedAt: new Date().toLocaleString() });
+      document.getElementById('dRef').value = ''; document.getElementById('dAmount').value = '';
+      document.getElementById('dSlip').value = ''; document.getElementById('dCustomer').value = '';
+      document.getElementById('dPhone').value = ''; document.getElementById('dNote').value = '';
       document.getElementById('dQty').value = '1';
       saveState();
     };
@@ -485,7 +375,8 @@
     window.shareWhatsApp = (id) => {
       const d = state.dispatches.find(x => x.id === id);
       if (!d) return;
-      const msg = `QUELV Order Update\nType: ${d.type}\nBill Ref: ${d.ref}\nSlip Code: ${d.slipCode}\nStatus: ${d.status}\nCustomer: ${d.customer}${d.note ? '\nNote: ' + d.note : ''}`;
+      const payTxt = d.pay === 'COD' ? `COD (Collect ₹${d.amount || 0})` : `PAID (₹${d.amount || 0})`;
+      const msg = `QUELV Order Update\nRef: ${d.ref} | Slip: ${d.slipCode}\nPayment: ${payTxt}\nStatus: ${d.status}\nCustomer: ${d.customer}${d.note ? '\nNote: ' + d.note : ''}`;
       const num = d.phone ? (d.phone.length === 10 ? '91' + d.phone : d.phone) : '';
       window.open(`https://wa.me/${num}?text=${encodeURIComponent(msg)}`, '_blank');
     };
@@ -493,37 +384,29 @@
     window.printSlip = (id) => {
       const d = state.dispatches.find(x => x.id === id);
       if (!d) return;
-      const qrPayload = encodeURIComponent(`${d.ref}|${d.slipCode}`);
-      const w = window.open('', '_blank', 'width=360,height=540');
+      const payLabel = d.pay === 'COD' ? `COLLECT COD: ₹${d.amount || 0}` : `PAID (NO CASH NEEDED)`;
+      const qrPayload = encodeURIComponent(`${d.ref}|${d.slipCode}|${d.pay}|${d.amount || 0}`);
+      const w = window.open('', '_blank', 'width=360,height=560');
       w.document.write(`
         <html><body style="font-family:monospace;padding:18px;text-align:center">
-          <h3 style="margin:0">QUELV OPS SLIP</h3><hr/>
+          <h3 style="margin:0">QUELV OPS SLIP</h3>
+          <div style="margin:8px 0;padding:8px;border:2px solid #000;font-weight:800">${payLabel}</div>
           <img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${qrPayload}" alt="Slip QR" onerror="this.style.display='none'" />
           <div style="text-align:left;margin-top:12px">
-            <div><b>Type:</b> ${d.type}</div>
             <div><b>Slip Code:</b> ${d.slipCode}</div>
             <div><b>Bill Ref:</b> ${d.ref}</div>
+            <div><b>Type:</b> ${d.type}</div>
             <div><b>Status:</b> ${d.status}</div>
             <div><b>Customer:</b> ${d.customer}</div>
             <div><b>Note:</b> ${d.note || '-'}</div>
-            <div><b>Updated:</b> ${d.updatedAt}</div>
           </div><hr/>
-          <div style="font-size:12px">Verify at Packing, Dispatch & Delivery.</div>
+          <div style="font-size:12px">Rider: Verify ${payLabel} before handover.</div>
         </body></html>`);
       w.document.close(); w.print();
     };
 
-    window.deleteDispatch = (id) => {
-      if (!isOwner) return alert('Dispatch delete karne ke liye Owner PIN chahiye.');
-      state.dispatches = state.dispatches.filter(x => x.id !== id);
-      saveState();
-    };
-
-    document.getElementById('clearDeliveredBtn').onclick = () => {
-      if (!isOwner) return alert('Clear Delivered ke liye Owner PIN chahiye.');
-      state.dispatches = state.dispatches.filter(x => x.status !== 'Delivered');
-      saveState();
-    };
+    window.deleteDispatch = (id) => { if (!isOwner) return alert('Owner PIN chahiye.'); state.dispatches = state.dispatches.filter(x => x.id !== id); saveState(); };
+    document.getElementById('clearDeliveredBtn').onclick = () => { if (!isOwner) return alert('Owner PIN chahiye.'); state.dispatches = state.dispatches.filter(x => x.status !== 'Delivered'); saveState(); };
 
     let scanStream = null, scanTimer = null;
     const stopScanner = () => {
@@ -535,9 +418,7 @@
     };
     document.getElementById('stopScanBtn').onclick = stopScanner;
     document.getElementById('startScanBtn').onclick = async () => {
-      if (!('BarcodeDetector' in window) || !navigator.mediaDevices?.getUserMedia) {
-        return alert('Camera scanner supported nahi hai. Sync text paste karo ya Ref/Slip type karo.');
-      }
+      if (!('BarcodeDetector' in window) || !navigator.mediaDevices?.getUserMedia) return alert('Camera scanner supported nahi hai. Sync text paste karo.');
       try {
         const detector = new BarcodeDetector({ formats: ['qr_code','code_128','ean_13'] });
         scanStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
@@ -571,9 +452,9 @@
     };
 
     document.getElementById('exportOpsCsv').onclick = () => {
-      const lines = ['type,ref_or_id,variant_or_slip,status_or_qty,note_or_unit,updatedAt'];
+      const lines = ['type,ref_or_id,variant_or_slip,status_or_qty,pay_amt_note,updatedAt'];
       state.stock.forEach(s => lines.push(`STOCK,"${s.id}","${s.name} (${s.variant || ''})",${s.qty},"${s.unit} (min ${s.min}) ${s.lastNote || ''}","${s.updatedAt}"`));
-      state.dispatches.forEach(d => lines.push(`DISPATCH,"${d.ref}","${d.type} | ${d.slipCode || ''}","${d.status}","${d.customer} - ${d.note}","${d.updatedAt}"`));
+      state.dispatches.forEach(d => lines.push(`DISPATCH,"${d.ref}","${d.type} | ${d.slipCode || ''}","${d.status}","${d.pay || 'PAID'} ₹${d.amount || 0} | ${d.customer} - ${d.note}","${d.updatedAt}"`));
       state.handovers.forEach(h => lines.push(`HANDOVER,"${h.shift}","${h.person}","Low:${h.lowCount} Open:${h.openDispatches}","${h.note}","${h.ts}"`));
       const blob = new Blob([lines.join('\n')], { type: 'text/csv' });
       const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'quelv-ops-backup.csv'; a.click();
@@ -593,8 +474,7 @@
         return `
         <div class="item-row">
           <div>
-            <strong>${s.name}</strong>
-            <span class="tag">${s.mode}</span>
+            <strong>${s.name}</strong> <span class="tag">${s.mode}</span>
             ${s.variant ? `<span class="tag tag-slip">${s.variant}</span>` : ''}
             <span class="tag ${isLow ? 'tag-low' : 'tag-ok'}">${isLow ? 'Low Stock' : 'In Stock'}</span>
             <div class="muted" style="margin-top:3px">Alert ≤ ${s.min} ${s.unit} · ${s.lastNote || 'Updated'} · ${s.updatedAt}</div>
@@ -614,14 +494,19 @@
       const df = document.getElementById('dispatchFilter').value;
       const filteredDispatch = state.dispatches.filter(d => {
         const statusOk = df === 'ALL' || d.status === df;
-        const textOk = !dq || d.ref.toLowerCase().includes(dq) || (d.slipCode || '').toLowerCase().includes(dq) || d.customer.toLowerCase().includes(dq);
+        const textOk = !dq || d.ref.toLowerCase().includes(dq) || (d.slipCode || '').toLowerCase().includes(dq) || (d.pay || '').toLowerCase().includes(dq) || d.customer.toLowerCase().includes(dq);
         return statusOk && textOk;
       });
-      document.getElementById('dispatchList').innerHTML = filteredDispatch.length ? filteredDispatch.map(d => `
+      document.getElementById('dispatchList').innerHTML = filteredDispatch.length ? filteredDispatch.map(d => {
+        const payBadge = d.pay === 'COD'
+          ? `<span class="tag tag-cod">COD ₹${d.amount || 0}</span>`
+          : `<span class="tag tag-paid">PAID${d.amount ? ' ₹' + d.amount : ''}</span>`;
+        return `
         <div class="item-row">
           <div>
             <strong>${d.ref}</strong>
             <span class="tag ${d.type === 'Counter' ? 'tag-counter' : 'tag-online'}">${d.type || 'Online'}</span>
+            ${payBadge}
             <span class="tag tag-slip">${d.slipCode || 'SLP-GEN'}</span>
             <span class="tag tag-${d.status.toLowerCase()}">${d.status}</span>
             <div class="muted" style="margin-top:3px">${d.customer}${d.note ? ' · ' + d.note : ''}</div>
@@ -633,7 +518,8 @@
             <button class="btn btn-soft btn-sm" onclick="printSlip('${d.id}')">Slip</button>
             <button class="btn btn-soft btn-sm" ${isOwner ? '' : 'disabled'} onclick="deleteDispatch('${d.id}')">✕</button>
           </div>
-        </div>`).join('') : '<div class="muted">No matching dispatches found.</div>';
+        </div>`;
+      }).join('') : '<div class="muted">No matching dispatches found.</div>';
 
       const openDisp = state.dispatches.filter(x => x.status !== 'Delivered').length;
       document.getElementById('opsSummary').innerHTML = `
