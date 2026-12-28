@@ -1,4 +1,4 @@
-const CACHE = 'quelv-ops-v6';
+const CACHE = 'quelv-ops-v7';
 const ASSETS = ['./', './index.html', './logo.png', './manifest.json'];
 
 self.addEventListener('install', (e) => {
