@@ -158,7 +158,7 @@
         <div><label class="field-lbl" for="dNote">Rider / Courier Note</label><input id="dNote" placeholder="Optional e.g. Bike rider" /></div>
       </div>
 
-      <button class="btn btn-primary" id="addDispatchBtn" style="width:100%">+ Save Order, Auto-Cut Stock & Generate QR Slip</button>
+      <button class="btn btn-primary" id="addDispatchBtn" style="width:100%">+ Save Order, Auto-Cut Stock & Generate Slip</button>
 
       <hr style="border:0;border-top:1px solid var(--line);margin:14px 0" />
       <div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap;justify-content:space-between">
@@ -179,6 +179,10 @@
       <div class="actions">
         <button class="btn btn-primary" id="saveHandoverBtn">Save Handover Log</button>
         <button class="btn btn-soft" id="exportOpsCsv">Export Ops CSV</button>
+        <button class="btn btn-soft" id="exportJsonBtn">Backup JSON</button>
+        <button class="btn btn-soft" id="importJsonBtn">Restore JSON</button>
+        <button class="btn btn-soft" id="changePinBtn">Change Owner PIN</button>
+        <input type="file" id="jsonFileInput" accept="application/json,.json" class="hide" />
       </div>
       <hr style="border:0;border-top:1px solid var(--line);margin:14px 0" />
       <div id="handoverList"></div>
@@ -186,8 +190,9 @@
   </main>
 
   <script>
-    const DB_KEY = 'quelv_ops_data_v6';
-    const OWNER_PIN = '1234';
+    const DB_KEY = 'quelv_ops_data_v7';
+    const PIN_KEY = 'quelv_ops_pin_v1';
+    const DEFAULT_PIN = '1234';
     let isOwner = false;
 
     const MODE_PRESETS = {
@@ -199,6 +204,10 @@
 
     let state = JSON.parse(localStorage.getItem(DB_KEY) || 'null') || { stock: [], dispatches: [], handovers: [] };
 
+    function getOwnerPin() {
+      return localStorage.getItem(PIN_KEY) || DEFAULT_PIN;
+    }
+
     function syncRoleUI() {
       const btn = document.getElementById('roleToggleBtn');
       btn.textContent = isOwner ? 'Owner Mode (Unlocked)' : 'Staff Mode (Locked)';
@@ -206,16 +215,26 @@
       document.getElementById('ownerStockForm').classList.toggle('hide', !isOwner);
       document.getElementById('staffLockNote').classList.toggle('hide', isOwner);
       document.getElementById('clearDeliveredBtn').disabled = !isOwner;
+      document.getElementById('importJsonBtn').disabled = !isOwner;
+      document.getElementById('changePinBtn').disabled = !isOwner;
       renderAll();
     }
 
     window.toggleOwnerMode = () => {
       if (isOwner) { isOwner = false; syncRoleUI(); return; }
       const pin = prompt('Owner PIN enter karo:');
-      if (pin === OWNER_PIN) { isOwner = true; syncRoleUI(); }
+      if (pin === getOwnerPin()) { isOwner = true; syncRoleUI(); }
       else if (pin !== null) alert('Galat PIN.');
     };
     document.getElementById('roleToggleBtn').onclick = toggleOwnerMode;
+
+    document.getElementById('changePinBtn').onclick = () => {
+      if (!isOwner) return alert('Pehle Owner Mode unlock karo.');
+      const nextPin = (prompt('Naya 4-6 digit Owner PIN daalo:') || '').trim();
+      if (nextPin.length < 4) return alert('PIN kam se kam 4 characters ka hona chahiye.');
+      localStorage.setItem(PIN_KEY, nextPin);
+      alert('Owner PIN update ho gaya.');
+    };
 
     function syncModeOptions() {
       const mode = document.getElementById('sMode').value;
@@ -333,7 +352,12 @@
       item.updatedAt = new Date().toLocaleString();
       saveState();
     };
-    window.deleteStock = (id) => { if (!isOwner) return alert('Owner PIN chahiye.'); state.stock = state.stock.filter(x => x.id !== id); saveState(); };
+    window.deleteStock = (id) => {
+      if (!isOwner) return alert('Owner PIN chahiye.');
+      if (!confirm('Yeh stock item delete karna hai?')) return;
+      state.stock = state.stock.filter(x => x.id !== id);
+      saveState();
+    };
 
     document.getElementById('addDispatchBtn').onclick = () => {
       const type = document.getElementById('dType').value;
@@ -385,13 +409,13 @@
       const d = state.dispatches.find(x => x.id === id);
       if (!d) return;
       const payLabel = d.pay === 'COD' ? `COLLECT COD: ₹${d.amount || 0}` : `PAID (NO CASH NEEDED)`;
-      const qrPayload = encodeURIComponent(`${d.ref}|${d.slipCode}|${d.pay}|${d.amount || 0}`);
-      const w = window.open('', '_blank', 'width=360,height=560');
+      const token = `${d.ref}|${d.slipCode}|${d.pay}|${d.amount || 0}`;
+      const w = window.open('', '_blank', 'width=360,height=540');
       w.document.write(`
         <html><body style="font-family:monospace;padding:18px;text-align:center">
           <h3 style="margin:0">QUELV OPS SLIP</h3>
           <div style="margin:8px 0;padding:8px;border:2px solid #000;font-weight:800">${payLabel}</div>
-          <img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${qrPayload}" alt="Slip QR" onerror="this.style.display='none'" />
+          <div style="margin:12px auto;padding:12px;border:1px dashed #000;font-size:14px;font-weight:700;word-break:break-all">${token}</div>
           <div style="text-align:left;margin-top:12px">
             <div><b>Slip Code:</b> ${d.slipCode}</div>
             <div><b>Bill Ref:</b> ${d.ref}</div>
@@ -400,13 +424,24 @@
             <div><b>Customer:</b> ${d.customer}</div>
             <div><b>Note:</b> ${d.note || '-'}</div>
           </div><hr/>
-          <div style="font-size:12px">Rider: Verify ${payLabel} before handover.</div>
+          <div style="font-size:12px">Offline-safe slip · Rider: Verify ${payLabel}.</div>
         </body></html>`);
       w.document.close(); w.print();
     };
 
-    window.deleteDispatch = (id) => { if (!isOwner) return alert('Owner PIN chahiye.'); state.dispatches = state.dispatches.filter(x => x.id !== id); saveState(); };
-    document.getElementById('clearDeliveredBtn').onclick = () => { if (!isOwner) return alert('Owner PIN chahiye.'); state.dispatches = state.dispatches.filter(x => x.status !== 'Delivered'); saveState(); };
+    window.deleteDispatch = (id) => {
+      if (!isOwner) return alert('Owner PIN chahiye.');
+      if (!confirm('Yeh dispatch entry delete karni hai?')) return;
+      state.dispatches = state.dispatches.filter(x => x.id !== id);
+      saveState();
+    };
+
+    document.getElementById('clearDeliveredBtn').onclick = () => {
+      if (!isOwner) return alert('Owner PIN chahiye.');
+      if (!confirm('Saare Delivered orders board se hatane hain? (Pehle Backup JSON/CSV le lo)')) return;
+      state.dispatches = state.dispatches.filter(x => x.status !== 'Delivered');
+      saveState();
+    };
 
     let scanStream = null, scanTimer = null;
     const stopScanner = () => {
@@ -458,6 +493,37 @@
       state.handovers.forEach(h => lines.push(`HANDOVER,"${h.shift}","${h.person}","Low:${h.lowCount} Open:${h.openDispatches}","${h.note}","${h.ts}"`));
       const blob = new Blob([lines.join('\n')], { type: 'text/csv' });
       const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'quelv-ops-backup.csv'; a.click();
+    };
+
+    document.getElementById('exportJsonBtn').onclick = () => {
+      const payload = JSON.stringify({ exportedAt: new Date().toISOString(), app: 'quelv-ops', state }, null, 2);
+      const blob = new Blob([payload], { type: 'application/json' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'quelv-ops-snapshot.json'; a.click();
+    };
+
+    document.getElementById('importJsonBtn').onclick = () => {
+      if (!isOwner) return alert('Restore JSON ke liye Owner PIN chahiye.');
+      document.getElementById('jsonFileInput').click();
+    };
+
+    document.getElementById('jsonFileInput').onchange = async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        const parsed = JSON.parse(await file.text());
+        const nextState = parsed?.state || parsed;
+        if (!Array.isArray(nextState?.stock) || !Array.isArray(nextState?.dispatches) || !Array.isArray(nextState?.handovers)) {
+          return alert('Invalid Quelv Ops backup JSON.');
+        }
+        if (!confirm('Current data replace karke JSON backup restore karna hai?')) return;
+        state = { stock: nextState.stock, dispatches: nextState.dispatches, handovers: nextState.handovers };
+        saveState();
+        alert('Backup restore ho gaya.');
+      } catch (_) {
+        alert('JSON file read nahi ho saki.');
+      } finally {
+        e.target.value = '';
+      }
     };
 
     function renderAll() {
